@@ -12,7 +12,8 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: {
           main: resolve(__dirname, 'index.html'),
-          login: resolve(__dirname, 'login.html')
+          login: resolve(__dirname, 'login.html'),
+          add: resolve(__dirname, 'add.html')
         }
       }
     },
@@ -42,10 +43,15 @@ export default defineConfig(({ mode }) => {
               }
 
               try {
-                const tmdbUrl = `https://api.themoviedb.org/3/search/movie?api_key=${apiKey}&query=${encodeURIComponent(query.trim())}&include_adult=false&language=en-US&page=${page}`;
+                const tmdbUrl = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(apiKey.trim())}&query=${encodeURIComponent(query.trim())}&include_adult=false&language=en-US&page=${page}`;
                 const tmdbRes = await fetch(tmdbUrl);
                 const data = await tmdbRes.json();
                 res.setHeader('Content-Type', 'application/json');
+                if (!tmdbRes.ok) {
+                  res.statusCode = tmdbRes.status;
+                  res.end(JSON.stringify({ error: data.status_message || `TMDB error (${tmdbRes.status})` }));
+                  return;
+                }
                 res.end(JSON.stringify(data));
               } catch (err) {
                 res.statusCode = 500;
@@ -74,10 +80,15 @@ export default defineConfig(({ mode }) => {
               }
 
               try {
-                const tmdbUrl = `https://api.themoviedb.org/3/movie/${encodeURIComponent(id)}?api_key=${apiKey}&language=en-US`;
+                const tmdbUrl = `https://api.themoviedb.org/3/movie/${encodeURIComponent(id)}?api_key=${encodeURIComponent(apiKey.trim())}&language=en-US`;
                 const tmdbRes = await fetch(tmdbUrl);
                 const data = await tmdbRes.json();
                 res.setHeader('Content-Type', 'application/json');
+                if (!tmdbRes.ok) {
+                  res.statusCode = tmdbRes.status;
+                  res.end(JSON.stringify({ error: data.status_message || `TMDB error (${tmdbRes.status})` }));
+                  return;
+                }
                 res.end(JSON.stringify(data));
               } catch (err) {
                 res.statusCode = 500;

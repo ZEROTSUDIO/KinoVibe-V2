@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tambah Review — KinoVibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col bg-paper">
+
+  <div id="kv-navbar"></div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 relative z-10">
+
+    <!-- Page Header -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div id="pageStackedHeader" class="title-bar-stacked" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF;">
+        <span class="title-bar-tag" id="pageModeTag">NEW ENTRY // MULTI-LENS REVIEW</span>
+        <h1 class="title-bar-main" id="pageHeading">TAMBAH REVIEW FILM</h1>
+      </div>
+      <a href="/" class="btn-brutal text-xs self-start sm:self-auto">← Kembali</a>
+    </div>
+
+    <!-- Main 2-Column Dossier Layout -->
+    <form id="reviewForm" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- LEFT COLUMN: Form Controls -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- STEP 1: MOVIE SELECTION (TMDB AUTO-FILL OR MANUAL) -->
+        <section class="panel-offset">
+          <div class="title-bar">
+            <span>01 // PILIH FILM (TMDB AUTO-FILL)</span>
+            <span id="tmdbStatusBadge">READY</span>
+          </div>
+          <div class="p-5 sm:p-6 space-y-4">
+
+            <!-- TMDB Search Box -->
+            <div id="tmdbSearchWrapper" class="relative">
+              <label for="tmdbSearchInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                Cari Film di TMDB
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="tmdbSearchInput"
+                  type="text"
+                  class="input-brutal w-full"
+                  placeholder="Ketik judul film... misal: Deadpool, Hereditary, Spider-Verse"
+                  autocomplete="off"
+                />
+                <button type="button" id="clearMovieBtn" class="btn-brutal text-[11px] px-3 hidden">Reset</button>
+              </div>
+
+              <!-- Autocomplete Dropdown -->
+              <div
+                id="tmdbResultsDropdown"
+                class="hidden absolute left-0 right-0 top-full mt-1 z-30 bg-paper border-2 border-ink shadow-[6px_6px_0_#0A090D] max-h-80 overflow-y-auto divide-y divide-ink/20"
+              ></div>
+            </div>
+
+            <!-- Locked Movie Banner (for ?movieId= or ?edit=) -->
+            <div id="lockedMovieNotice" class="hidden p-3 bg-dim border-[1.5px] border-ink font-mono text-xs flex items-center justify-between gap-3">
+              <span>🎬 Menambahkan / mengedit lensa review untuk film ini.</span>
+              <span id="existingLensesBadge" class="badge-dark text-[10px]"></span>
+            </div>
+
+            <!-- Movie Metadata Fields (Editable fallback if TMDB isn't used) -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1">
+              <div class="sm:col-span-8">
+                <label for="movieTitleInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                  Judul Film *
+                </label>
+                <input id="movieTitleInput" type="text" required class="input-brutal w-full" placeholder="Judul film" />
+              </div>
+              <div class="sm:col-span-4">
+                <label for="movieYearInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                  Tahun Rilis
+                </label>
+                <input id="movieYearInput" type="number" min="1888" max="2100" class="input-brutal w-full" placeholder="2024" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div class="sm:col-span-9">
+                <label for="moviePosterInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                  Poster URL (Otomatis dari TMDB)
+                </label>
+                <input id="moviePosterInput" type="url" class="input-brutal w-full" placeholder="https://image.tmdb.org/t/p/w500/..." />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="movieRuntimeInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                  Durasi (Min)
+                </label>
+                <input id="movieRuntimeInput" type="number" min="1" max="999" class="input-brutal w-full" placeholder="120" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: CATEGORY LENS PICKER -->
+        <section class="panel-offset overflow-hidden">
+          <div class="title-bar" id="categorySectionBar">
+            <span>02 // PILIH LENSA KATEGORI</span>
+            <span id="selectedCategoryCode">01 // BLOCKBUSTER</span>
+          </div>
+          <div class="p-5 sm:p-6 space-y-4">
+            <p class="font-body text-xs text-ink-soft">
+              Setiap kategori punya <strong>4 metrik penilaian khusus</strong>. Satu film boleh punya beberapa review berbeda selama kategorinya berbeda.
+            </p>
+            <div id="categoryPickerGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5"></div>
+            <div id="duplicateCategoryWarning" class="hidden p-3 border-2 border-ink bg-gold text-ink font-mono text-xs font-bold"></div>
+          </div>
+        </section>
+
+        <!-- STEP 3: DYNAMIC METRIC SLIDERS -->
+        <section class="panel-offset overflow-hidden">
+          <div class="title-bar" id="metricsSectionBar">
+            <span>03 // PENILAIAN METRIK KATEGORI</span>
+            <span>SKALA 0.0 – 10.0</span>
+          </div>
+          <div id="dynamicMetricsContainer" class="p-5 sm:p-6 space-y-5"></div>
+        </section>
+
+        <!-- STEP 4: PERSONAL BIAS ENGINE -->
+        <section class="panel-offset overflow-hidden">
+          <div class="title-bar">
+            <span>04 // PERSONAL BIAS (± OPSIONAL)</span>
+            <span id="biasFormulaHint">(METRIK + TOTAL BIAS) / N</span>
+          </div>
+          <div class="p-5 sm:p-6 space-y-4">
+            <p class="font-body text-xs text-ink-soft">
+              Tambahkan bonus atau penalti pribadi di luar metrik inti (misal: <code>+0.5</code> Nostalgia, <code>-1.0</code> Ending terburu-buru).
+            </p>
+            <div id="biasListContainer" class="space-y-2.5"></div>
+            <button type="button" id="addBiasBtn" class="btn-brutal text-[11px] py-2 px-3.5">
+              + Tambah Personal Bias
+            </button>
+          </div>
+        </section>
+
+        <!-- STEP 5: WRITTEN REVIEW, TAGS & VISIBILITY -->
+        <section class="panel-offset overflow-hidden">
+          <div class="title-bar">
+            <span>05 // ULASAN, TAGS &amp; VISIBILITAS</span>
+            <span>DOSSIER NOTES</span>
+          </div>
+          <div class="p-5 sm:p-6 space-y-4">
+            <div>
+              <label for="reviewTextInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                Catatan / Review untuk Lensa Ini
+              </label>
+              <textarea
+                id="reviewTextInput"
+                rows="4"
+                class="input-brutal w-full font-body text-sm leading-relaxed"
+                placeholder="Tulis kesanmu khusus dari sudut pandang kategori ini..."
+              ></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div class="sm:col-span-7">
+                <label for="tagsInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                  Tags (pisahkan dengan koma)
+                </label>
+                <input id="tagsInput" type="text" class="input-brutal w-full" placeholder="imax, rewatch, plot-twist" />
+              </div>
+              <div class="sm:col-span-5">
+                <label for="statusSelect" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                  Status Tonton
+                </label>
+                <select id="statusSelect" class="input-brutal w-full">
+                  <option value="completed">Completed (Masuk Skor &amp; Tier)</option>
+                  <option value="watchlist">Watchlist</option>
+                  <option value="dropped">Dropped</option>
+                </select>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-3 pt-1 cursor-pointer select-none">
+              <input id="isPublicCheckbox" type="checkbox" checked class="w-4 h-4 accent-obsidian border-2 border-ink" />
+              <span class="font-mono text-xs font-bold">Publikasikan ke Community Feed &amp; Profil Publik</span>
+            </label>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- RIGHT COLUMN: STICKY LIVE SCORE DOSSIER -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-20 space-y-5">
+        <div id="liveDossierCard" class="border-2 border-ink bg-obsidian text-white shadow-[8px_8px_0_#E8631F] overflow-hidden">
+          <div id="liveDossierTopBar" class="title-bar" style="background:#E8631F; color:#FFFFFF; border-bottom:1.5px solid #0A090D;">
+            <span>LIVE DOSSIER PREVIEW</span>
+            <span id="liveLensBadge">BLOCKBUSTER</span>
+          </div>
+
+          <!-- Poster + Title Preview -->
+          <div class="p-4 flex gap-4 border-b border-white/15 bg-[#12101A]">
+            <div class="w-16 h-24 shrink-0 border border-white/25 bg-obsidian overflow-hidden flex items-center justify-center">
+              <img id="previewPosterImg" src="" alt="" class="w-full h-full object-cover hidden" />
+              <span id="previewPosterPlaceholder" class="font-mono text-[10px] text-white/40 text-center px-1">NO POSTER</span>
+            </div>
+            <div class="min-w-0 flex-1 flex flex-col justify-between">
+              <div>
+                <h2 id="previewMovieTitle" class="font-display text-2xl uppercase leading-tight truncate">JUDUL FILM</h2>
+                <div id="previewMovieMeta" class="font-mono text-[10px] text-white/60 mt-1">TAHUN · DURASI</div>
+              </div>
+              <div id="previewTmdbGenres" class="flex flex-wrap gap-1 mt-2"></div>
+            </div>
+          </div>
+
+          <!-- Giant Final Score + Tier Stamp -->
+          <div class="p-5 border-b border-white/15 flex items-center justify-between gap-4">
+            <div>
+              <div class="font-mono text-[10px] tracking-widest uppercase text-white/60 mb-1">FINAL LENS SCORE</div>
+              <div class="flex items-baseline gap-2">
+                <span id="liveFinalScore" class="font-display text-6xl leading-none text-white">7.0</span>
+                <span class="font-mono text-xs text-white/50">/ 10.0</span>
+              </div>
+              <div class="font-mono text-[11px] text-white/70 mt-2">
+                BASE <strong id="liveBaseScore" class="text-white">7.0</strong>
+                · BIAS <strong id="liveBiasTotal" class="text-gold">0.0</strong>
+              </div>
+            </div>
+            <div class="text-center">
+              <div id="liveTierStamp" class="tier-stamp text-3xl min-w-[54px] h-[54px]" style="background:#1B8F9E; color:#FFFFFF;">B</div>
+              <div id="liveTierDesc" class="font-mono text-[10px] uppercase tracking-wider text-white/70 mt-2">Good</div>
+            </div>
+          </div>
+
+          <!-- Metric Breakdown -->
+          <div id="liveMetricsBreakdown" class="p-4 space-y-2 border-b border-white/15 bg-[#0D0B14] font-mono text-xs"></div>
+
+          <!-- Submit Button -->
+          <div class="p-4 bg-obsidian space-y-2.5">
+            <button
+              type="submit"
+              id="submitReviewBtn"
+              class="btn-brutal w-full py-3.5 text-sm"
+              style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
+            >
+              SIMPAN REVIEW →
+            </button>
+            <button
+              type="button"
+              id="deleteReviewBtn"
+              class="hidden btn-brutal w-full py-2.5 text-xs"
+              style="--lens-accent:#D91E2B; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
+            >
+              HAPUS REVIEW INI
+            </button>
+          </div>
+        </div>
+      </aside>
+
+    </form>
+  </main>
+
+  <script type="module" src="/src/pages/add.js"></script>
+</body>
+</html>
