@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — KinoVibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col bg-paper drafting-grid">
+
+  <div id="kv-navbar"></div>
+
+  <main class="flex-1 flex items-center justify-center px-4 py-12 relative z-10">
+    <div class="w-full max-w-4xl grid grid-cols-1 lg:grid-cols-12 border-2 border-ink bg-paper shadow-[8px_8px_0_#0A090D] overflow-hidden">
+
+      <!-- Left Editorial Panel -->
+      <div class="lg:col-span-5 bg-obsidian text-white p-8 flex flex-col justify-between relative overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2 border-ink">
+        <div class="absolute inset-0 halftone-light pointer-events-none"></div>
+        <div class="relative z-10 space-y-5">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 bg-burst text-white border border-ink font-mono text-[10px] font-bold uppercase tracking-widest">
+            AUTH PORTAL // SUPABASE
+          </div>
+          <h1 class="font-display text-5xl uppercase leading-[0.95] tracking-wide">
+            BUKA<br />DOSSIER<br /><span class="text-gold">FILMMU.</span>
+          </h1>
+          <p class="font-body text-sm text-white/75 leading-relaxed">
+            Review satu film dari banyak lensa kategori, atur Personal Bias, dan sinkronkan koleksi ke Supabase Cloud.
+          </p>
+        </div>
+
+        <div class="relative z-10 pt-8 space-y-3">
+          <div class="font-mono text-[10px] uppercase tracking-widest text-white/50">5 PRESET LENSA AKTIF</div>
+          <div class="flex flex-wrap gap-1.5">
+            <span class="px-2 py-0.5 bg-burst text-white font-mono text-[10px] font-bold border border-ink">BLOCKBUSTER</span>
+            <span class="px-2 py-0.5 bg-crimson text-white font-mono text-[10px] font-bold border border-ink">HORROR</span>
+            <span class="px-2 py-0.5 bg-gold text-ink font-mono text-[10px] font-bold border border-ink">COMEDY</span>
+            <span class="px-2 py-0.5 bg-teal text-white font-mono text-[10px] font-bold border border-ink">ANIMATION</span>
+            <span class="px-2 py-0.5 bg-violet text-white font-mono text-[10px] font-bold border border-ink">DRAMA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Form -->
+      <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center">
+
+        <!-- Already Logged In State -->
+        <div id="alreadyLoggedInBox" class="hidden space-y-5">
+          <div class="title-bar-stacked" style="--lens-accent:#1B8F9E; --lens-ink:#FFFFFF;">
+            <span class="title-bar-tag">SESSION ACTIVE</span>
+            <h2 class="title-bar-main text-3xl">SUDAH LOGIN</h2>
+          </div>
+          <p class="font-body text-sm text-ink-soft">
+            Kamu sedang login sebagai <strong id="loggedInEmail" class="text-ink font-mono"></strong>.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a href="/" class="btn-brutal" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);">
+              Ke Beranda
+            </a>
+            <button type="button" id="logoutExistingBtn" class="btn-brutal">
+              Logout
+            </button>
+          </div>
+        </div>
+
+        <!-- Login / Register Form Box -->
+        <div id="authFormBox">
+          <!-- Mode Tabs -->
+          <div class="grid grid-cols-2 gap-2 mb-6">
+            <button type="button" id="tabLogin" class="lens-tab justify-center is-active" style="--lens-accent:#0A0812; --lens-ink:#FFFFFF;">
+              MASUK (LOGIN)
+            </button>
+            <button type="button" id="tabRegister" class="lens-tab justify-center" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF;">
+              DAFTAR AKUN
+            </button>
+          </div>
+
+          <!-- Inline Status / Error Alert -->
+          <div id="authAlert" class="hidden mb-5 p-3.5 border-2 border-ink font-mono text-xs font-bold"></div>
+
+          <form id="authForm" class="space-y-4">
+            <div id="displayNameGroup" class="hidden">
+              <label for="displayNameInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                Display Name
+              </label>
+              <input
+                id="displayNameInput"
+                type="text"
+                class="input-brutal w-full"
+                placeholder="misal: Weng Cinephile"
+                autocomplete="name"
+              />
+            </div>
+
+            <div>
+              <label for="emailInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                Email
+              </label>
+              <input
+                id="emailInput"
+                type="email"
+                required
+                class="input-brutal w-full"
+                placeholder="nama@email.com"
+                autocomplete="email"
+              />
+            </div>
+
+            <div>
+              <label for="passwordInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+                Password
+              </label>
+              <input
+                id="passwordInput"
+                type="password"
+                required
+                minlength="6"
+                class="input-brutal w-full"
+                placeholder="Minimal 6 karakter"
+                autocomplete="current-password"
+              />
+            </div>
+
+            <button
+              type="submit"
+              id="authSubmitBtn"
+              class="btn-brutal w-full py-3 mt-2"
+              style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
+            >
+              MASUK KE KINOVIBE →
+            </button>
+          </form>
+
+          <p class="mt-5 font-mono text-[11px] text-ink-soft leading-relaxed">
+            Autentikasi dikelola oleh <strong>Supabase Auth</strong> dengan Row Level Security (RLS) aktif pada profil &amp; review.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/src/pages/login.js"></script>
+</body>
+</html>

@@ -10,36 +10,8 @@
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- TOP NAVIGATION BAR -->
-  <header class="sticky top-0 z-40 bg-paper border-b-2 border-ink">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-      <a href="/" class="flex items-center gap-3 group">
-        <div class="w-9 h-9 bg-obsidian border-2 border-ink shadow-[3px_3px_0_#E8631F] flex items-center justify-center font-display text-white text-xl tracking-wider group-hover:-translate-y-0.5 transition-transform">
-          KV
-        </div>
-        <div>
-          <div class="font-display text-2xl leading-none tracking-wide uppercase">KINOVIBE</div>
-          <div class="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-soft">MULTI-LENS DOSSIER // V2</div>
-        </div>
-      </a>
-
-      <nav class="hidden md:flex items-center gap-2 font-mono text-xs font-bold uppercase">
-        <a href="#multi-lens-demo" class="px-3 py-1.5 border border-transparent hover:border-ink hover:bg-dim transition-colors">Multi-Lens</a>
-        <a href="#categories-showcase" class="px-3 py-1.5 border border-transparent hover:border-ink hover:bg-dim transition-colors">5 Kategori</a>
-        <a href="#roadmap" class="px-3 py-1.5 border border-transparent hover:border-ink hover:bg-dim transition-colors">Sub-Fase</a>
-      </nav>
-
-      <div class="flex items-center gap-2">
-        <span class="hidden sm:inline-flex status-pill text-[10px] py-1 px-2.5">
-          <span class="status-dot"></span>
-          PHASE 1A PREVIEW
-        </span>
-        <a href="#multi-lens-demo" class="btn-brutal btn-brutal-dark text-[11px] py-2 px-3.5">
-          Coba Demo
-        </a>
-      </div>
-    </div>
-  </header>
+  <!-- TOP NAVIGATION BAR (Rendered dynamically with Supabase Auth state) -->
+  <div id="kv-navbar"></div>
 
   <main class="flex-1 relative z-10">
 

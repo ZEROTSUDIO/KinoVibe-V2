@@ -1,5 +1,8 @@
 import '../styles/main.css';
 import { PRESET_CATEGORIES, getCategory } from '../categories.js';
+import { renderNavbar } from '../utils/ui.js';
+
+renderNavbar({ active: 'home' });
 
 // Sample Multi-Lens Showcase Data (Demonstrates 1 Movie -> Multiple Category Reviews)
 const SAMPLE_REVIEWS = [
