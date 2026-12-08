@@ -1,5 +1,6 @@
-// KinoVibe V2 — Shared UI Utilities (Navbar, Neobrutalist Toast, Escape)
+// KinoVibe V2 — Shared UI Utilities (Navbar, Neobrutalist Toast, Collection Picker Modal, Escape)
 import { AuthService } from '../services/auth.service.js';
+import { CategoryService } from '../services/category.service.js';
 import { isSupabaseConfigured } from '../config.js';
 
 export function escapeHtml(str) {
@@ -91,6 +92,9 @@ export async function renderNavbar({ active = '' } = {}) {
 
   const authControls = user
     ? `
+      <button type="button" id="kv-add-movie-btn" class="btn-brutal py-1.5 px-3 text-[11px]" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);">
+        + Tambah Film
+      </button>
       <span class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2.5 py-1 border-[1.5px] border-ink bg-dim">
         <span class="w-2 h-2 rounded-full bg-teal border border-ink"></span>
         ${escapeHtml(displayName)}
@@ -130,6 +134,13 @@ export async function renderNavbar({ active = '' } = {}) {
     </header>
   `;
 
+  const addMovieBtn = host.querySelector('#kv-add-movie-btn');
+  if (addMovieBtn) {
+    addMovieBtn.addEventListener('click', () => {
+      openCollectionPickerModal();
+    });
+  }
+
   const logoutBtn = host.querySelector('#kv-logout-btn');
   if (logoutBtn) {
     logoutBtn.addEventListener('click', async () => {
@@ -144,4 +155,78 @@ export async function renderNavbar({ active = '' } = {}) {
       }
     });
   }
+}
+
+/**
+ * Opens a Neobrutalist Collection Picker Modal before navigating to /add.html?category=<slug>
+ */
+export async function openCollectionPickerModal({ movieId = null } = {}) {
+  let modal = document.getElementById('kv-collection-modal');
+  if (modal) modal.remove();
+
+  const categories = await CategoryService.getAll();
+
+  modal = document.createElement('div');
+  modal.id = 'kv-collection-modal';
+  modal.className = 'fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/75 backdrop-blur-[2px]';
+
+  const cardsHtml = categories.map((cat) => {
+    const href = movieId
+      ? `/add.html?category=${encodeURIComponent(cat.slug)}&movieId=${encodeURIComponent(movieId)}`
+      : `/add.html?category=${encodeURIComponent(cat.slug)}`;
+
+    return `
+      <a
+        href="${href}"
+        class="group block border-2 border-ink bg-paper shadow-[4px_4px_0_#0A090D] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#0A090D] transition-all overflow-hidden"
+      >
+        <div class="px-3.5 py-2 font-mono text-[10px] font-bold uppercase tracking-widest flex items-center justify-between border-b-[1.5px] border-ink" style="background:${cat.accent}; color:${cat.accentInk};">
+          <span>KOLEKSI ${cat.code}</span>
+          <span>PILIH →</span>
+        </div>
+        <div class="p-3.5">
+          <div class="font-display text-2xl uppercase leading-none text-ink">${escapeHtml(cat.name)}</div>
+          <div class="font-mono text-[10px] text-ink-soft mt-1.5">
+            ${cat.metrics.map((m) => escapeHtml(m.label)).join(' · ')}
+          </div>
+        </div>
+      </a>
+    `;
+  }).join('');
+
+  modal.innerHTML = `
+    <div class="w-full max-w-2xl bg-paper border-2 border-ink shadow-[10px_10px_0_#0A090D] overflow-hidden">
+      <div class="title-bar bg-obsidian text-white">
+        <span>TAMBAH FILM // PILIH KOLEKSI TUJUAN</span>
+        <button type="button" id="kv-modal-close" class="px-2 py-0.5 border border-white/40 hover:bg-white hover:text-ink transition-colors font-mono text-xs">
+          ESC ✕
+        </button>
+      </div>
+      <div class="p-5 sm:p-6 space-y-4">
+        <p class="font-body text-xs sm:text-sm text-ink-soft">
+          Pilih koleksi kategori tujuan terlebih dahulu — form review akan otomatis memakai 4 metrik khusus koleksi tersebut.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          ${cardsHtml}
+        </div>
+      </div>
+    </div>
+  `;
+
+  const closeModal = () => {
+    modal.remove();
+    document.removeEventListener('keydown', onKeyDown);
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') closeModal();
+  };
+
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  modal.querySelector('#kv-modal-close').addEventListener('click', closeModal);
+  document.addEventListener('keydown', onKeyDown);
+
+  document.body.appendChild(modal);
 }
