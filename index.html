@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinoVibe — Multi-Lens Movie Review Dossier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-paper border-b-2 border-ink">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 bg-obsidian border-2 border-ink shadow-[3px_3px_0_#E8631F] flex items-center justify-center font-display text-white text-xl tracking-wider group-hover:-translate-y-0.5 transition-transform">
+          KV
+        </div>
+        <div>
+          <div class="font-display text-2xl leading-none tracking-wide uppercase">KINOVIBE</div>
+          <div class="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-soft">MULTI-LENS DOSSIER // V2</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-2 font-mono text-xs font-bold uppercase">
+        <a href="#multi-lens-demo" class="px-3 py-1.5 border border-transparent hover:border-ink hover:bg-dim transition-colors">Multi-Lens</a>
+        <a href="#categories-showcase" class="px-3 py-1.5 border border-transparent hover:border-ink hover:bg-dim transition-colors">5 Kategori</a>
+        <a href="#roadmap" class="px-3 py-1.5 border border-transparent hover:border-ink hover:bg-dim transition-colors">Sub-Fase</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline-flex status-pill text-[10px] py-1 px-2.5">
+          <span class="status-dot"></span>
+          PHASE 1A PREVIEW
+        </span>
+        <a href="#multi-lens-demo" class="btn-brutal btn-brutal-dark text-[11px] py-2 px-3.5">
+          Coba Demo
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 relative z-10">
+
+    <!-- HERO SECTION -->
+    <section class="hero-split-backdrop drafting-grid">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+
+          <!-- Left Copy -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge-lens badge-blockbuster">01 BLOCKBUSTER</span>
+              <span class="badge-lens badge-horror">02 HORROR</span>
+              <span class="badge-lens badge-comedy">03 COMEDY</span>
+              <span class="badge-lens badge-animation">04 ANIMATION</span>
+              <span class="badge-lens badge-drama">05 DRAMA</span>
+            </div>
+
+            <h1 class="font-display text-5xl sm:text-6xl lg:text-7xl uppercase leading-[0.95] tracking-tight">
+              SATU FILM.<br />
+              <span class="diag-word bg-obsidian text-white px-3 py-1 inline-block mt-1 shadow-[6px_6px_0_#E8631F]">BANYAK LENSA.</span>
+            </h1>
+
+            <p class="font-body text-base sm:text-lg text-ink-soft max-w-xl leading-relaxed">
+              Tidak semua film layak dinilai dengan metrik yang sama. Di <strong>KinoVibe V2</strong>, setiap genre punya metrik penilaiannya sendiri — dan satu film lintas-genre bisa memiliki beberapa review kategori terpisah yang tetap terangkum dalam satu <strong>Overall Score</strong>.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <a href="#multi-lens-demo" class="btn-brutal" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);">
+                Lihat Simulasi Multi-Lens ↓
+              </a>
+              <a href="#categories-showcase" class="btn-brutal">
+                Eksplor 5 Preset Kategori
+              </a>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 pt-3 font-mono text-[11px] text-ink-soft">
+              <span class="flex items-center gap-1.5"><span class="keycap">5</span> Preset Kategori MVP</span>
+              <span class="flex items-center gap-1.5"><span class="keycap">±</span> Personal Bias Engine</span>
+              <span class="flex items-center gap-1.5"><span class="keycap">2D</span> Dynamic Axis Matrix</span>
+            </div>
+          </div>
+
+          <!-- Right Interactive Framed Poster Preview (Absolute Kino Hero) -->
+          <div class="lg:col-span-5 lg:pl-4">
+            <div class="framed-poster bg-paper" style="--r: -1.4deg; box-shadow: 10px 10px 0 #E8631F;">
+              <span class="badge-tape badge-tape-tr badge-gold" style="transform: rotate(3deg);">
+                ★ ABSOLUTE KINO · V2
+              </span>
+              <span class="badge-tape badge-tape-bl badge-horror" style="bottom: -12px; left: -10px; transform: rotate(-3deg);">
+                MULTI-LENS DOSSIER
+              </span>
+
+              <div class="border-2 border-ink bg-obsidian text-white overflow-hidden">
+                <!-- Iconic Martin Scorsese Hero Image -->
+                <div class="relative aspect-[4/3] bg-obsidian overflow-hidden border-b-2 border-ink">
+                  <img
+                    src="/hero.jpeg"
+                    alt="Absolute Kino — Martin Scorsese"
+                    class="w-full h-full object-cover object-center"
+                  />
+                  <div class="absolute top-2.5 left-2.5 px-2 py-0.5 bg-obsidian/90 border border-white/30 font-mono text-[9px] tracking-widest uppercase text-white">
+                    ISSUE #02 // MULTI-LENS
+                  </div>
+                </div>
+
+                <!-- Compact Multi-Lens Example Strip -->
+                <div class="px-3.5 py-2.5 bg-[#12101A] border-b border-white/15 flex items-center justify-between font-mono text-[10px]">
+                  <span class="text-white/75 uppercase">CONTOH: <strong class="text-white">DEADPOOL (2016)</strong></span>
+                  <span class="px-1.5 py-0.5 bg-gold text-ink font-bold">OVERALL 8.7</span>
+                </div>
+                <div class="grid grid-cols-2 divide-x divide-white/15 bg-obsidian">
+                  <div class="px-3.5 py-2.5 flex items-center justify-between">
+                    <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 bg-burst text-white border border-ink">
+                      BLOCKBUSTER
+                    </span>
+                    <span class="font-display text-2xl text-white leading-none">8.4</span>
+                  </div>
+                  <div class="px-3.5 py-2.5 flex items-center justify-between">
+                    <span class="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 bg-gold text-ink border border-ink">
+                      COMEDY
+                    </span>
+                    <span class="font-display text-2xl text-gold leading-none">9.0</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE MULTI-LENS DEMO -->
+    <section id="multi-lens-demo" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div class="title-bar-stacked" id="demoStackedHeader" style="--lens-accent: #E8631F; --lens-ink: #FFFFFF;">
+          <span class="title-bar-tag">INTERACTIVE PREVIEW // MULTI-LENS SWITCHER</span>
+          <h2 class="title-bar-main">SIMULASI EXPLORE KATEGORI</h2>
+        </div>
+        <p class="font-body text-sm text-ink-soft max-w-md">
+          Klik tab kategori di bawah ini untuk melihat bagaimana <strong>warna aksen, metrik penilaian, dan skor film</strong> berubah dinamis sesuai lensa yang sedang dibuka.
+        </p>
+      </div>
+
+      <!-- Lens Filter Tabs -->
+      <div id="lensTabsContainer" class="flex flex-wrap gap-2.5 mb-8"></div>
+
+      <!-- Active Lens Dossier Container -->
+      <div id="demoCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- 5 PRESET CATEGORIES & COLOR PALETTE SHOWCASE -->
+    <section id="categories-showcase" class="bg-dim border-y-2 border-ink py-16">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+          <div>
+            <span class="badge-dark mb-3">HYBRID ZEROTSUDIOS × MANGA UI PALETTE</span>
+            <h2 class="font-display text-4xl sm:text-5xl uppercase leading-none">5 PRESET KATEGORI MVP</h2>
+          </div>
+          <p class="font-mono text-xs text-ink-soft max-w-md">
+            Struktur dossier bersih ala Zerotsudios UI dipadukan dengan 5 warna aksen khas Manga UI agar tiap kategori langsung terasa bedanya.
+          </p>
+        </div>
+
+        <div id="categoryPaletteGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+      </div>
+    </section>
+
+    <!-- SUB-PHASE PROGRESS TRACKER -->
+    <section id="roadmap" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <div class="panel-offset overflow-hidden">
+        <div class="title-bar">
+          <span>BUILD CHECKLIST // PHASE 1 MVP</span>
+          <span>WORKSPACE: D:\WENGDEV\KINOVIBEV2</span>
+        </div>
+        <div class="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="p-4 border-2 border-ink bg-gold/20 shadow-[3px_3px_0_#0A090D]">
+            <div class="flex items-center justify-between font-mono text-[11px] font-bold mb-2">
+              <span class="badge-gold">1A · DONE</span>
+              <span>UI BASE</span>
+            </div>
+            <p class="font-body text-xs text-ink">Scaffold workspace, PLAN.md, Hybrid CSS, & Preview UI.</p>
+          </div>
+          <div class="p-4 border border-ink bg-paper">
+            <div class="flex items-center justify-between font-mono text-[11px] font-bold mb-2">
+              <span class="badge-white">1B · NEXT</span>
+              <span>DB & MATH</span>
+            </div>
+            <p class="font-body text-xs text-ink-soft">Skema SQL Multi-Lens, Trigger JSONB, View Overall, & Scoring Engine.</p>
+          </div>
+          <div class="p-4 border border-ink bg-paper">
+            <div class="flex items-center justify-between font-mono text-[11px] font-bold mb-2">
+              <span class="badge-white">1C</span>
+              <span>AUTH</span>
+            </div>
+            <p class="font-body text-xs text-ink-soft">Supabase Service Layer, Auth Guard, Navbar Global, & Login Page.</p>
+          </div>
+          <div class="p-4 border border-ink bg-paper">
+            <div class="flex items-center justify-between font-mono text-[11px] font-bold mb-2">
+              <span class="badge-white">1D</span>
+              <span>ADD FORM</span>
+            </div>
+            <p class="font-body text-xs text-ink-soft">TMDB Auto-Fill, Dynamic Metric Sliders per Kategori, & Bias.</p>
+          </div>
+          <div class="p-4 border border-ink bg-paper">
+            <div class="flex items-center justify-between font-mono text-[11px] font-bold mb-2">
+              <span class="badge-white">1E</span>
+              <span>LIBRARY</span>
+            </div>
+            <p class="font-body text-xs text-ink-soft">Multi-Lens Library Switcher & Movie Dossier Detail Tabs.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-obsidian text-white border-t-2 border-ink py-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-xs">
+      <div class="flex items-center gap-3">
+        <span class="font-display text-lg tracking-wider">KINOVIBE</span>
+        <span class="text-white/50">// MULTI-LENS EDITION</span>
+      </div>
+      <div class="text-white/60">ZEROTSUDIOS UI × MANGA UI PALETTE · SUB-PHASE 1A PREVIEW</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/pages/landing.js"></script>
+</body>
+</html>

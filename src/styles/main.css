@@ -1,0 +1,296 @@
+@import './zerotsudios.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══════════════════════════════════════════════════════════════════
+   KINOVIBE V2 — HYBRID DESIGN SYSTEM
+   Base Structure: Zerotsudios UI (Canvas Paper, Midnight Ink, Dossier)
+   Multi-Color & Tactile Accents: Zerotsudio Manga UI
+   ═══════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Category Accent Palette (Manga UI Shonen & Technical Accents) */
+  --cat-blockbuster: #E8631F;     /* Burst Orange */
+  --cat-blockbuster-ink: #FFFFFF;
+  --cat-horror: #D91E2B;          /* Crimson Attack */
+  --cat-horror-ink: #FFFFFF;
+  --cat-comedy: #D4A318;          /* Rank Gold */
+  --cat-comedy-ink: #0A090D;      /* Strict High-Contrast Dark Ink */
+  --cat-animation: #1B8F9E;       /* Mecha Teal */
+  --cat-animation-ink: #FFFFFF;
+  --cat-drama: #7C3AED;           /* Electric Violet */
+  --cat-drama-ink: #FFFFFF;
+
+  /* Secondary Editorial Accents */
+  --cyan-bleed: #5BB8D4;          /* Drafting Cyan */
+  --lilac: #C06BF0;               /* Neon Orchid / Lilac (always #0A090D text) */
+  --gold: #D4A318;                /* Rank Gold */
+  --crimson: #D91E2B;             /* Hanko Crimson */
+  --burst: #E8631F;               /* Burst Orange */
+
+  /* Dynamic Active Lens Accent (overridden per category container) */
+  --lens-accent: #7C3AED;
+  --lens-ink: #FFFFFF;
+}
+
+/* ══════════ TACTILE MANGA TEXTURES & PATTERNS ══════════ */
+.halftone-poster {
+  background-image: radial-gradient(rgba(10, 9, 13, 0.22) 1px, transparent 1.35px);
+  background-size: 7px 7px;
+}
+
+.halftone-light {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.35px);
+  background-size: 8px 8px;
+}
+
+.crosshatch-accent {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--lens-accent),
+    var(--lens-accent) 4px,
+    transparent 4px,
+    transparent 9px
+  );
+}
+
+.drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(91, 184, 212, 0.14) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(91, 184, 212, 0.14) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* ══════════ MULTI-COLOR CATEGORY BADGES ══════════ */
+.badge-lens {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border: 1.5px solid var(--ink);
+  background: var(--lens-accent);
+  color: var(--lens-ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.badge-blockbuster { background: var(--cat-blockbuster); color: var(--cat-blockbuster-ink); }
+.badge-horror      { background: var(--cat-horror); color: var(--cat-horror-ink); }
+.badge-comedy      { background: var(--cat-comedy); color: var(--cat-comedy-ink) !important; }
+.badge-animation   { background: var(--cat-animation); color: var(--cat-animation-ink); }
+.badge-drama       { background: var(--cat-drama); color: var(--cat-drama-ink); }
+.badge-cyan        { background: var(--cyan-bleed); color: #0A090D !important; }
+.badge-gold        { background: var(--gold); color: #0A090D !important; }
+
+/* ══════════ NEOBRUTALIST BUTTONS ══════════ */
+.btn-brutal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 10px 18px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+.btn-brutal:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.btn-brutal:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.btn-brutal-accent {
+  background: var(--lens-accent);
+  color: var(--lens-ink);
+}
+
+.btn-brutal-dark {
+  background: var(--obsidian);
+  color: #FFFFFF;
+}
+
+/* ══════════ INTERACTIVE LENS TABS (MANGA CROSSHATCH + ZEROTSUDIOS INK) ══════════ */
+.lens-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 9px 14px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.lens-tab:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.lens-tab.is-active {
+  background: var(--lens-accent);
+  color: var(--lens-ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: translate(-2px, -2px);
+}
+
+.lens-tab-dot {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--ink);
+  background: var(--lens-accent);
+  flex-shrink: 0;
+}
+
+.lens-tab.is-active .lens-tab-dot {
+  background: #FFFFFF;
+}
+
+/* ══════════ STACKED MOVE-LIST HEADER ══════════ */
+.title-bar-stacked {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.title-bar-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border: 1.5px solid var(--ink);
+  border-bottom: none;
+  background: var(--lens-accent);
+  color: var(--lens-ink);
+}
+.title-bar-main {
+  font-family: 'Anton', sans-serif;
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  padding: 10px 18px;
+  border: 2px solid var(--ink);
+  background: var(--obsidian);
+  color: #FFFFFF;
+  box-shadow: 6px 6px 0 var(--lens-accent);
+}
+
+/* ══════════ TELEMETRY METRIC CHIPS ══════════ */
+.metric-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border: 1.5px solid var(--ink);
+  background: var(--card);
+  color: var(--ink);
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.metric-chip:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.metric-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--lens-accent);
+  border: 1px solid var(--ink);
+  flex-shrink: 0;
+}
+
+/* ══════════ HANKO / TIER STAMP ══════════ */
+.tier-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 38px;
+  padding: 0 8px;
+  font-family: 'Anton', sans-serif;
+  font-size: 1.35rem;
+  line-height: 1;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-3deg);
+}
+
+/* ══════════ KEYCAP HINT (MANGA UI TOUCH) ══════════ */
+.keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px;
+  font-weight: 800;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-dim);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* ══════════ DIAGONAL SPLIT HERO BACKDROP (HIGH-CONTRAST PAPER × OBSIDIAN) ══════════ */
+.hero-split-backdrop {
+  position: relative;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ink);
+  background-color: var(--paper);
+}
+.hero-split-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: var(--obsidian);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1.35px);
+  background-size: 10px 10px;
+  clip-path: polygon(61% 0, 100% 0, 100% 100%, 49% 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+.hero-split-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--burst);
+  clip-path: polygon(60.4% 0, 61.3% 0, 49.3% 100%, 48.4% 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+@media (max-width: 1023px) {
+  .hero-split-backdrop::after,
+  .hero-split-backdrop::before {
+    display: none;
+  }
+}
