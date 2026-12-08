@@ -588,9 +588,17 @@ reviewForm.addEventListener('submit', async (e) => {
     if (editReviewId) {
       await MovieService.updateReview(editReviewId, reviewPayload);
       showToast(`Review ${cat.shortName} untuk "${title}" berhasil diperbarui!`, 'success');
+      setTimeout(() => {
+        window.location.href = `/view.html?id=${encodeURIComponent(movieId)}&lens=${encodeURIComponent(cat.slug)}`;
+      }, 500);
+      return;
     } else {
       await MovieService.createReview(reviewPayload);
-      showToast(`Review ${cat.shortName} untuk "${title}" berhasil disimpan ke Supabase!`, 'success');
+      showToast(`Review ${cat.shortName} untuk "${title}" berhasil disimpan!`, 'success');
+      setTimeout(() => {
+        window.location.href = `/view.html?id=${encodeURIComponent(movieId)}&lens=${encodeURIComponent(cat.slug)}`;
+      }, 500);
+      return;
     }
 
     // Refresh existing lenses so user can immediately add another lens or go to dossier
@@ -632,7 +640,7 @@ deleteReviewBtn.addEventListener('click', async () => {
     await MovieService.deleteReview(editReviewId);
     showToast('Review berhasil dihapus.', 'info');
     setTimeout(() => {
-      window.location.href = '/add.html';
+      window.location.href = '/library.html';
     }, 500);
   } catch (err) {
     showToast(err.message || 'Gagal menghapus review.', 'error');

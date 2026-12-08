@@ -13,7 +13,9 @@ export default defineConfig(({ mode }) => {
         input: {
           main: resolve(__dirname, 'index.html'),
           login: resolve(__dirname, 'login.html'),
-          add: resolve(__dirname, 'add.html')
+          add: resolve(__dirname, 'add.html'),
+          library: resolve(__dirname, 'library.html'),
+          view: resolve(__dirname, 'view.html')
         }
       }
     },

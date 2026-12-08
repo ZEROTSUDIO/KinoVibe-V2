@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Library — KinoVibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col bg-paper">
+
+  <div id="kv-navbar"></div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 relative z-10">
+
+    <!-- Header & Quick CTA -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7">
+      <div id="libraryStackedHeader" class="title-bar-stacked" style="--lens-accent:#D4A318; --lens-ink:#0A090D;">
+        <span class="title-bar-tag" id="libraryHeaderTag">COLLECTION // OVERALL SCORE</span>
+        <h1 class="title-bar-main" id="libraryHeaderTitle">ALL MOVIES (OVERALL)</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div id="libraryStatsPill" class="status-pill text-[11px]">
+          <span class="status-dot"></span>
+          <span>MEMUAT KOLEKSI...</span>
+        </div>
+        <a
+          id="libraryAddBtn"
+          href="/add.html"
+          class="btn-brutal text-xs"
+          style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
+        >
+          + Tambah Review
+        </a>
+      </div>
+    </div>
+
+    <!-- Multi-Lens Category Tabs -->
+    <div id="libraryLensTabs" class="flex flex-wrap gap-2 mb-6"></div>
+
+    <!-- Search & Sort Toolbar -->
+    <div class="panel p-4 mb-8 bg-dim grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+      <div class="md:col-span-6">
+        <input
+          id="librarySearchInput"
+          type="text"
+          class="input-brutal w-full"
+          placeholder="Cari judul film atau tag..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="md:col-span-3">
+        <select id="librarySortSelect" class="input-brutal w-full">
+          <option value="score_desc">Sort: Skor Tertinggi</option>
+          <option value="score_asc">Sort: Skor Terendah</option>
+          <option value="recent">Sort: Terbaru Direview</option>
+          <option value="year_desc">Sort: Tahun Rilis Terbaru</option>
+          <option value="title_asc">Sort: Judul A–Z</option>
+        </select>
+      </div>
+      <div class="md:col-span-3">
+        <select id="libraryStatusFilter" class="input-brutal w-full">
+          <option value="completed">Status: Completed</option>
+          <option value="all">Status: Semua</option>
+          <option value="watchlist">Status: Watchlist</option>
+          <option value="dropped">Status: Dropped</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div id="libraryLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div class="panel h-72 animate-pulse bg-dim"></div>
+      <div class="panel h-72 animate-pulse bg-dim"></div>
+      <div class="panel h-72 animate-pulse bg-dim"></div>
+    </div>
+
+    <!-- Empty State -->
+    <div id="libraryEmpty" class="hidden panel-offset p-10 text-center space-y-4">
+      <div class="font-display text-4xl uppercase">BELUM ADA FILM DI LENSA INI</div>
+      <p id="libraryEmptyText" class="font-body text-sm text-ink-soft max-w-md mx-auto">
+        Mulai tambahkan review film pertamamu dengan TMDB auto-fill dan slider metrik kategori.
+      </p>
+      <a
+        id="libraryEmptyCta"
+        href="/add.html"
+        class="btn-brutal"
+        style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
+      >
+        + Tambah Review Pertama
+      </a>
+    </div>
+
+    <!-- Cards Grid -->
+    <div id="libraryGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+  </main>
+
+  <script type="module" src="/src/pages/library.js"></script>
+</body>
+</html>

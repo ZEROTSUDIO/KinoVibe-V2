@@ -64,7 +64,7 @@ function getNextRedirectUrl() {
   if (next && next.startsWith('/') && !next.startsWith('//')) {
     return next;
   }
-  return '/';
+  return '/library.html';
 }
 
 async function init() {

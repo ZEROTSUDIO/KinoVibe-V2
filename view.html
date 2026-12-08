@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Dossier — KinoVibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col bg-paper">
+
+  <div id="kv-navbar"></div>
+
+  <main class="flex-1 relative z-10">
+
+    <!-- Loading State -->
+    <div id="dossierLoading" class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+      <div class="panel h-64 animate-pulse bg-dim mb-6"></div>
+      <div class="panel h-80 animate-pulse bg-dim"></div>
+    </div>
+
+    <!-- Error / Not Found State -->
+    <div id="dossierError" class="hidden max-w-2xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
+      <div class="font-display text-5xl uppercase">DOSSIER TIDAK DITEMUKAN</div>
+      <p id="dossierErrorMsg" class="font-body text-sm text-ink-soft">Film atau review yang kamu cari tidak tersedia.</p>
+      <a href="/library.html" class="btn-brutal btn-brutal-dark">← Kembali ke Library</a>
+    </div>
+
+    <!-- Loaded Movie Dossier -->
+    <div id="dossierContent" class="hidden">
+
+      <!-- TOP HERO: OBSIDIAN DOSSIER BANNER -->
+      <section class="bg-obsidian text-white border-b-2 border-ink relative overflow-hidden">
+        <div id="dossierBackdrop" class="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none"></div>
+        <div class="absolute inset-0 halftone-light pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/80 to-obsidian/60 pointer-events-none"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 relative z-10">
+          <div class="mb-6 flex items-center justify-between gap-4">
+            <a href="/library.html" class="inline-flex items-center gap-2 font-mono text-xs uppercase text-white/80 hover:text-gold transition-colors">
+              ← Kembali ke Library
+            </a>
+            <span id="dossierTmdbTag" class="font-mono text-[10px] tracking-widest uppercase text-white/60"></span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <!-- Framed Poster -->
+            <div class="md:col-span-4 lg:col-span-3">
+              <div class="framed-poster bg-paper max-w-[230px] mx-auto md:mx-0" style="--r:-1.2deg; box-shadow:8px 8px 0 #D4A318;">
+                <div class="aspect-[2/3] bg-obsidian border border-ink overflow-hidden flex items-center justify-center">
+                  <img id="dossierPoster" src="" alt="" class="w-full h-full object-cover hidden" />
+                  <span id="dossierPosterFallback" class="font-mono text-xs text-white/40">NO POSTER</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Movie Info + Overall Summary -->
+            <div class="md:col-span-8 lg:col-span-9 space-y-5">
+              <div>
+                <div id="dossierMetaLine" class="font-mono text-xs text-white/70 uppercase tracking-wider mb-2"></div>
+                <h1 id="dossierTitle" class="font-display text-4xl sm:text-5xl lg:text-6xl uppercase leading-[0.95] tracking-wide"></h1>
+              </div>
+
+              <div id="dossierGenres" class="flex flex-wrap gap-1.5"></div>
+
+              <p id="dossierOverview" class="font-body text-sm text-white/80 max-w-2xl leading-relaxed"></p>
+
+              <!-- Overall Score Strip + Add Another Lens CTA -->
+              <div class="pt-2 flex flex-wrap items-center gap-4">
+                <div class="bg-[#12101A] border-2 border-white/25 px-5 py-3 flex items-center gap-4 shadow-[4px_4px_0_#D4A318]">
+                  <div>
+                    <div class="font-mono text-[10px] uppercase tracking-widest text-white/60">OVERALL SCORE</div>
+                    <div class="flex items-baseline gap-1.5">
+                      <span id="dossierOverallScore" class="font-display text-4xl text-gold leading-none">0.0</span>
+                      <span class="font-mono text-xs text-white/50">/ 10</span>
+                    </div>
+                  </div>
+                  <div id="dossierOverallTier" class="tier-stamp" style="background:#D4A318; color:#0A090D;">S</div>
+                  <div class="border-l border-white/15 pl-4 font-mono text-[11px] text-white/75">
+                    <div id="dossierLensCount" class="font-bold text-white">0 LENSA</div>
+                    <div class="text-[10px] text-white/55">Rata-rata antar kategori</div>
+                  </div>
+                </div>
+
+                <a
+                  id="addAnotherLensBtn"
+                  href="/add.html"
+                  class="btn-brutal text-xs"
+                  style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
+                >
+                  + Tambah Review Kategori Lain
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MULTI-LENS TABS & ACTIVE REVIEW PANEL -->
+      <section class="max-w-6xl mx-auto px-4 sm:px-6 py-10 space-y-6">
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
+            PILIH LENSA REVIEW KATEGORI:
+          </div>
+          <div id="dossierLensTabs" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Active Lens Dossier Card -->
+        <div id="activeLensPanel" class="panel-offset overflow-hidden"></div>
+
+      </section>
+
+    </div>
+
+  </main>
+
+  <script type="module" src="/src/pages/view.js"></script>
+</body>
+</html>
