@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
           login: resolve(__dirname, 'login.html'),
           add: resolve(__dirname, 'add.html'),
           library: resolve(__dirname, 'library.html'),
+          collection: resolve(__dirname, 'collection.html'),
           view: resolve(__dirname, 'view.html')
         }
       }

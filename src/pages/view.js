@@ -28,6 +28,8 @@ const overallScoreEl = document.getElementById('dossierOverallScore');
 const overallTierEl = document.getElementById('dossierOverallTier');
 const lensCountEl = document.getElementById('dossierLensCount');
 const addAnotherLensBtn = document.getElementById('addAnotherLensBtn');
+const quickCollectionPicker = document.getElementById('quickCollectionPicker');
+const quickCollectionPickerList = document.getElementById('quickCollectionPickerList');
 const lensTabsEl = document.getElementById('dossierLensTabs');
 const activeLensPanel = document.getElementById('activeLensPanel');
 
@@ -81,14 +83,31 @@ function renderHero() {
   overallTierEl.style.color = tier.ink;
   lensCountEl.textContent = `${reviews.length} LENSA AKTIF`;
 
-  addAnotherLensBtn.href = `/add.html?movieId=${encodeURIComponent(movie.id)}`;
-  if (reviews.length >= categories.length) {
+  const existingSlugs = new Set(reviews.map((r) => r.category_slug));
+  const remainingCats = categories.filter((c) => !existingSlugs.has(c.slug));
+
+  if (remainingCats.length === 0) {
     addAnotherLensBtn.classList.add('hidden');
+    quickCollectionPicker.classList.add('hidden');
+  } else {
+    quickCollectionPickerList.innerHTML = remainingCats.map((cat) => `
+      <a
+        href="/add.html?category=${encodeURIComponent(cat.slug)}&movieId=${encodeURIComponent(movie.id)}"
+        class="badge-lens text-xs py-1.5 px-3 hover:scale-105 transition-transform"
+        style="--lens-accent:${cat.accent}; --lens-ink:${cat.accentInk};"
+      >
+        + ${cat.code} · ${escapeHtml(cat.shortName)}
+      </a>
+    `).join('');
+
+    addAnotherLensBtn.onclick = () => {
+      quickCollectionPicker.classList.toggle('hidden');
+    };
   }
 }
 
 function renderLensTabs() {
-  const { movie, reviews } = dossier;
+  const { reviews } = dossier;
   const tabsHtml = reviews.map((r) => {
     const cat = getCategory(r.category_slug);
     const isActive = r.category_slug === activeCategorySlug;
@@ -106,11 +125,7 @@ function renderLensTabs() {
     `;
   }).join('');
 
-  const addTabHtml = reviews.length < categories.length
-    ? `<a href="/add.html?movieId=${encodeURIComponent(movie.id)}" class="lens-tab border-dashed">+ Lensa Baru</a>`
-    : '';
-
-  lensTabsEl.innerHTML = tabsHtml + addTabHtml;
+  lensTabsEl.innerHTML = tabsHtml;
 
   lensTabsEl.querySelectorAll('[data-lens-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {

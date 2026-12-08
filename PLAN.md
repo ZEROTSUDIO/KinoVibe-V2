@@ -1,189 +1,91 @@
-# 🎬 KinoVibe V2 — Rencana Arsitektur & Pengembangan (Multi-Lens Category Review)
+# 🎬 KinoVibe V2 — Rencana Arsitektur & Pengembangan (Collections-First Multi-Lens)
 
 > **Workspace Baru:** `d:\Wengdev\KinoVibeV2` *(tidak menimpa `d:\Wengdev\KinoVibe`)*  
-> **Branding:** **KinoVibe** (v2.0 — Multi-Lens Edition)  
-> **Tech Stack:** Vite + Vanilla ES Modules + Tailwind CSS + Supabase (PostgreSQL, Auth, RLS) + Vercel Serverless (`/api/tmdb/*`)  
-> **Design System:** **Hybrid `zerotsudios-ui` + `zerotsudio-manga-ui`** *(struktur utama `zerotsudios-ui` dengan palet warna variatif & aksen taktil dari `zerotsudio-manga-ui`)*
+> **Branding:** **KinoVibe** (v2.0 — Multi-Lens Collections Edition)  
+> **Tech Stack:** Vite + Vanilla ES Modules + Tailwind CSS + Supabase (PostgreSQL, Auth, RLS, Publishable Key) + Vercel Serverless (`/api/tmdb/*`)  
+> **Design System:** **Hybrid `zerotsudios-ui` + `zerotsudio-manga-ui`** *(struktur utama `zerotsudios-ui` dengan palet multi-warna & aksen taktil `zerotsudio-manga-ui`)*
 
 ---
 
-## 1. Konsep Inti: Multi-Lens Category Review
+## 1. Konsep Inti: Category-as-Collection & Multi-Lens Review
 
-Berbeda dengan KinoVibe v1 yang memaksa semua film dinilai menggunakan 4 metrik tetap (`Story`, `Visual`, `Action`, `Fun`), **KinoVibe V2** memisahkan **Entitas Film (`movies`)** dari **Lensa Review Kategori (`reviews`)**.
+Di **KinoVibe V2**, setiap **Kategori** berfungsi sebagai **Koleksi / Ruang Kerja** tersendiri (*Koleksi Blockbuster*, *Koleksi Horror*, *Koleksi Comedy*, *Koleksi Animation*, *Koleksi Drama*).
 
 ```mermaid
-erDiagram
-    PROFILES ||--o{ REVIEWS : writes
-    PROFILES ||--o{ CATEGORIES : creates_future
-    MOVIES ||--o{ REVIEWS : has_many_lenses
-    CATEGORIES ||--o{ REVIEWS : defines_metrics
+flowchart LR
+    Hub["Collections Hub\n(library.html)\n5 Kartu Koleksi + All/Overall"]
+    Room["Ruang Koleksi Kategori\n(collection.html?cat=horror)"]
+    Films["Sub-Tab: Films\n(+ Tambah Film ke Horror)"]
+    Tiers["Sub-Tab: Tier List\n(S–F Khusus Horror)"]
+    Matrix["Sub-Tab: 2D Matrix\n(Story vs Scary / Custom Axis)"]
+    Add["Form Review Terkunci\n(add.html?category=horror)\nTanpa Field Pilih Kategori"]
+    Dossier["Movie Dossier\n(view.html?id=...)\nOverall + Multi-Lens Tabs"]
 
-    MOVIES {
-        uuid id PK
-        int tmdb_id UK
-        text title
-        int year
-        text poster_url
-        text backdrop_url
-        text overview
-        jsonb tmdb_genres
-        int runtime
-    }
-
-    CATEGORIES {
-        text slug PK
-        text name
-        text accent_color
-        jsonb metrics
-        text default_x_metric
-        text default_y_metric
-        boolean is_system
-        uuid created_by FK
-    }
-
-    REVIEWS {
-        uuid id PK
-        uuid user_id FK
-        uuid movie_id FK
-        text category_slug FK
-        jsonb metric_scores
-        jsonb biases
-        numeric base_score
-        numeric final_score
-        text review_text
-        text[] tags
-        boolean is_public
-        text status
-        timestamptz created_at
-        timestamptz updated_at
-    }
+    Hub --> Room
+    Room --> Films
+    Room --> Tiers
+    Room --> Matrix
+    Films -->|"+ Tambah Film"| Add
+    Add --> Dossier
+    Films --> Dossier
+    Hub -->|"All Movies"| Dossier
+    Dossier -->|"+ Tambah ke Kategori Lain\n(Quick Picker)"| Add
 ```
 
-### Bagaimana Multi-Lens Bekerja?
-1. **Satu Film, Banyak Lensa Review:** Seorang user dapat membuat review *Deadpool* di kategori **Action / Blockbuster** sekaligus review terpisah di kategori **Comedy** (constraint unik: `(user_id, movie_id, category_slug)`).
-2. **Explore Berbasis Kategori:**
-   - Saat user membuka tab/filter **Action / Blockbuster**, *Deadpool* tampil dengan skor & ulasan **Action / Blockbuster**-nya.
-   - Saat user membuka tab/filter **Comedy**, *Deadpool* tampil dengan skor & ulasan **Comedy**-nya.
-3. **Overall View & Overall Score:**
-   - Saat user membuka tampilan **All Movies / Overall**, setiap film tampil sebagai 1 kartu film tunggal dengan **Overall Score** = rata-rata `final_score` dari semua review kategori yang dimiliki user pada film tersebut.
-   - Di halaman **Detail Film (`view.html`)**, user dapat berpindah tab antar lensa kategori (*Action*, *Comedy*, dst.) serta melihat ringkasan **Overall Score** + tombol `+ Tambah Review Kategori Lain`.
+### Aturan Alur Utama
+1. **Pilih Koleksi → Tambah Film → Review:** User masuk ke koleksi kategori terlebih dahulu (misal `Horror / Thriller`), lalu klik **`+ Tambah Film ke Horror`**. Form `add.html` **tidak memiliki field pilih kategori** — langsung terkunci ke koleksi yang dipilih dengan 4 slider metrik kategori tersebut.
+2. **Satu Film, Banyak Koleksi:** Satu film (misal *Deadpool*) tetap bisa masuk ke lebih dari satu koleksi (*Action / Blockbuster* dan *Comedy*) sebagai review terpisah (`UNIQUE (user_id, movie_id, category_slug)`).
+3. **Movie Dossier (`view.html`):** Tetap menampilkan **Overall Score** (rata-rata lintas kategori) dan **Multi-Lens Tabs** untuk melihat review film tersebut di kategori lain, serta picker cepat **`+ Tambah ke Kategori Lain`** (hanya menampilkan koleksi yang belum direview).
+4. **Tier List & 2D Matrix Hidup di Dalam Tiap Koleksi:** Setiap ruang koleksi kategori (`collection.html?cat=...`) langsung memiliki sub-tab **Films**, **Tier List**, dan **2D Matrix** miliknya sendiri (plus **Overall Tier List** di Collections Hub).
 
 ---
 
-## 2. Preset Kategori MVP & Mapping Warna (5 Kategori Resmi)
+## 2. Preset Koleksi MVP & Mapping Warna (5 Koleksi Resmi)
 
-Pada fase MVP, kategori menggunakan **5 preset resmi** (di-seed ke tabel `categories` dengan `is_system = true`). Skema tetap dibuat dinamis berbasis JSONB agar fitur **Custom Category & Clone** di masa depan bisa langsung diaktifkan tanpa perubahan struktur database.
-
-| Slug | Nama Kategori | Metrik Penilaian (Skala 0–10) | Default Matrix (X vs Y) | Aksen Warna *(Manga UI Palette)* |
+| Slug | Nama Koleksi | Metrik Penilaian (Skala 0–10) | Default Matrix (X vs Y) | Aksen Warna *(Manga UI Palette)* |
 | :--- | :--- | :--- | :--- | :--- |
 | `blockbuster` | **Action / Blockbuster** *(incl. Sci-Fi & Fantasy)* | `Story`, `Action`, `Visual`, `Fun` | `Story` vs `Action` | **Burst Orange** `#E8631F` |
 | `horror` | **Horror / Thriller** | `Story`, `Visual`, `Scary`, `Atmosphere` | `Story` vs `Scary` | **Crimson Attack** `#D91E2B` |
 | `comedy` | **Comedy** | `Story`, `Visual`, `Humor`, `Fun` | `Story` vs `Humor` | **Rank Gold** `#D4A318` *(teks `#0A090D` bold)* |
-| `animation` | **Animation** | `Story`, `Animation`, `Character`, `Vibe` | `Story` vs `Animation` | **Mecha Teal / Cyan** `#1B8F9E` / `#5BB8D4` |
-| `drama` | **Drama** | `Story`, `Acting`, `Emotion`, `Visual` | `Story` vs `Emotion` | **Electric Violet / Lilac** `#7C3AED` / `#C06BF0` |
-
-> [!TIP]
-> Setiap objek metrik di `categories.metrics` menyimpan `{ key, label, description }` sehingga form input, tooltip, dan sumbu 2D Matrix ter-render 100% otomatis.
+| `animation` | **Animation** | `Story`, `Animation`, `Character`, `Vibe` | `Story` vs `Animation` | **Mecha Teal** `#1B8F9E` |
+| `drama` | **Drama** | `Story`, `Acting`, `Emotion`, `Visual` | `Story` vs `Emotion` | **Electric Violet** `#7C3AED` |
 
 ---
 
-## 3. Scoring & Math Engine
+## 3. Scoring & Math Engine *(Tidak Berubah — 100% Kompatibel dengan DB 1B)*
 
-### A. Skor Per-Kategori (Equal-Weight Average + Personal Bias)
-Dihitung konsisten baik di client (`src/utils/scoring.js`) maupun di server via PostgreSQL Trigger (`trg_calculate_review_scores`):
-
-$$
-\text{Base Score} = \text{round}\!\left(\frac{\sum_{i=1}^{N} m_i}{N},\; 1\right)
-$$
-
-$$
-\text{Final Score} = \text{clamp}\!\left(0.0,\; 10.0,\; \text{round}\!\left(\frac{\left(\sum_{i=1}^{N} m_i\right) + \sum b_j}{N},\; 1\right)\right)
-$$
-
-- $m_i \in [0, 10]$ adalah nilai tiap metrik kategori ($N$ = jumlah metrik kategori, default 4).
-- $b_j$ adalah daftar **Personal Bias** (`+` / `-` beserta alasan).
-
-### B. Overall Score (Antar-Kategori)
-Untuk film yang direview di $K$ kategori oleh user yang sama:
-
-$$
-\text{Overall Score} = \text{round}\!\left(\frac{\sum_{k=1}^{K} \text{Final Score}_k}{K},\; 1\right)
-$$
-
-- Jika $K = 1$, maka $\text{Overall Score} = \text{Final Score}_1$.
-- Disajikan melalui SQL View `user_movie_overalls` agar query *All Movies* dan *Overall Tier List* tetap cepat dan bersih.
-
-### C. Sistem Tier (S–F)
-`S: 9.0–10.0`, `A: 8.0–8.9`, `B: 7.0–7.9`, `C: 6.0–6.9`, `D: 5.0–5.9`, `E: 4.0–4.9`, `F: 0.0–3.9` — tersedia dalam mode **Overall Tier List** maupun **Category Tier List**.
+- **Base Score:** $\text{round}(\sum m_i / N,\; 1)$
+- **Final Score:** $\text{clamp}(0.0,\; 10.0,\; \text{round}((\sum m_i + \sum b_j) / N,\; 1))$
+- **Overall Score:** $\text{round}(\text{avg}(\text{Final Score}_k),\; 1)$ across all completed category lenses for the same movie.
+- **Tier S–F:** `S ≥ 9.0`, `A ≥ 8.0`, `B ≥ 7.0`, `C ≥ 6.0`, `D ≥ 5.0`, `E ≥ 4.0`, `F < 4.0`.
 
 ---
 
-## 4. Arah Visual & Design System (Hybrid `zerotsudios-ui` + `zerotsudio-manga-ui`)
+## 4. Roadmap Sub-Fase *(Diperbarui untuk Model Collections-First)*
 
-Menggabungkan fondasi bersih dari `d:\Wengdev\zerotsudios-ui` dengan kekayaan warna & sentuhan editorial taktil dari `d:\Wengdev\zerotsudio-manga-ui`:
+### 🟢 Fase 1 — Fondasi, Auth & Collections-First MVP
+- ✅ **Sub-Fase 1A:** Scaffold workspace `d:\Wengdev\KinoVibeV2`, Hybrid Zerotsudios × Manga CSS, `hero.jpeg` (*Absolute Kino*), `.gitignore`, `.env`.
+- ✅ **Sub-Fase 1B:** Skema SQL `001_v2_initial_schema.sql` (`profiles`, `categories`, `movies`, `reviews`, trigger JSONB, view `user_movie_overalls`, RLS) + `src/utils/scoring.js`.
+- ✅ **Sub-Fase 1C:** Supabase Config (`Publishable Key`), Service Layer (`api`, `auth`, `category`, `tmdb`, `movie`), Navbar & `login.html`.
+- ✅ **Sub-Fase 1D:** Form `add.html` + TMDB auto-fill + dynamic metric sliders + Personal Bias.
+- ✅ **Sub-Fase 1E:** Implementasi awal `library.html` & `view.html`.
+- 🔄 **Sub-Fase 1F — Refactor ke Alur Collections-First *(Target Berikutnya)*:**
+  1. **Navbar (`src/utils/ui.js`):** Sederhanakan menjadi `Home` | `Collections` (tanpa tombol `+ Review` global).
+  2. **Collections Hub (`library.html` & `src/pages/library.js`):** Tampilkan **5 Kartu Koleksi Kategori** (jumlah film, rata-rata skor koleksi, preview poster) + bagian **All Movies (Overall)** di bawahnya.
+  3. **Ruang Koleksi Kategori (`collection.html` & `src/pages/collection.js`):** Halaman khusus per koleksi (`?cat=horror`) dengan tema warna penuh, tombol **`+ Tambah Film ke [Kategori]`**, dan 3 sub-tab: **Films** *(aktif)* | **Tier List** *(siap 2A)* | **2D Matrix** *(siap 2B)*.
+  4. **Category-Locked Form (`add.html` & `src/pages/add.js`):** Hapus field pilih kategori dari form; form langsung terkunci ke `?category=<slug>` (jika tanpa parameter, tampilkan layar pilih koleksi tujuan dulu).
+  5. **Quick Lens Picker (`view.html` & `src/pages/view.js`):** Tombol **`+ Tambah ke Kategori Lain`** menampilkan picker cepat koleksi yang belum direview -> langsung ke `/add.html?category=<slug>&movieId=<id>`.
+  - ⏸️ **Checkpoint 1F:** Review alur penuh *Collections Hub → Ruang Koleksi → Tambah Film (terkunci) → Dossier Film*.
 
-- **Struktur & Permukaan Utama (dari `zerotsudios-ui`):**
-  - Canvas Paper `#FFFFFF`, Dim Paper `#F4F1FA`, Midnight Ink `#0A090D`, Obsidian Plate `#0A0812`.
-  - Sharp `1.5px`–`2px` solid `#0A090D` ink borders & `0-blur` mechanical offset shadows (`4px 4px 0 #0A090D`, `6px 6px 0 #0A090D`).
-  - Tipografi utama: `Anton` (display/skor), `Space Mono` (telemetry, metrik, badge), `Archivo` (body/review).
-  - Komponen utama: `.card-tilty`, `.framed-poster`, `.badge-tape`, `.title-bar-stacked`, `.chip`, `.panel-dark`.
-- **Palet Multi-Warna & Aksen Taktil (dari `zerotsudio-manga-ui`):**
-  - Tidak monoton ungu — memakai warna aksen spesifik per kategori (`#E8631F` Burst Orange, `#D91E2B` Crimson, `#D4A318` Rank Gold, `#1B8F9E` Mecha Teal, `#5BB8D4` Drafting Cyan, `#7C3AED` Electric Violet).
-  - Sentuhan editorial: pola *halftone* halus di header poster, *crosshatch diagonal* untuk tab/pilihan kategori aktif, *Rank Gold* untuk S-Tier, serta badge/stamp aksen.
-  - **Aturan Kontras Ketat:** Warna terang (Lilac `#C06BF0`, Rank Gold `#D4A318`, Drafting Cyan `#5BB8D4`) **wajib** memakai teks Midnight Ink `#0A090D` extra-bold.
-
----
-
-## 5. Roadmap Bertahap dengan Sub-Fase Kecil *(Review di Setiap Checkpoint)*
-
-Setiap sub-fase dikerjakan secara terisolasi dan **berhenti di checkpoint** agar kamu bisa mereview kode & tampilannya secara teliti sebelum lanjut ke sub-fase berikutnya.
-
-### 🟢 Fase 1 — Fondasi & MVP Inti
-
-#### 🔹 Sub-Fase 1A — Scaffold Proyek & Hybrid Design System
-- Buat folder workspace baru `d:\Wengdev\KinoVibeV2` (Vite + Tailwind CSS + konfigurasi multi-page + Vercel serverless proxy `/api/tmdb/*` dari pola KinoVibe v1).
-- Integrasikan base CSS `zerotsudios-ui` + token warna variatif & utilitas taktil `zerotsudio-manga-ui` di `src/styles/`.
-- Bangun **`index.html`** (Landing page + preview gaya kartu multi-warna untuk 5 kategori) agar arah visualnya bisa langsung kamu review & koreksi sejak awal.
-- ⏸️ **Checkpoint 1A:** Review struktur folder, warna tiap kategori, dan tampilan landing/komponen UI.
-
-#### 🔹 Sub-Fase 1B — Database Schema, RLS & Scoring Engine
-- Buat `supabase/migrations/001_v2_initial_schema.sql`: tabel `profiles`, `categories` (+ seed 5 preset resmi), `movies`, `reviews`, trigger `trg_calculate_review_scores` (kalkulasi JSONB dinamis), view `user_movie_overalls`, index, dan RLS policies.
-- Buat `src/categories.js` (definisi 5 preset kategori, metrik, warna, dan default matrix axis) serta `src/utils/scoring.js` (kalkulator N-metrik, Bias, Overall, Tier).
-- Jalankan verifikasi unit untuk `scoring.js` (edge cases 3–5 metrik, bias positif/negatif, clamping, rata-rata overall).
-- ⏸️ **Checkpoint 1B:** Review skema SQL, rumus skor, dan daftar metrik tiap kategori.
-
-#### 🔹 Sub-Fase 1C — Auth & Service Layer
-- Buat layer service bersih: `src/config.js`, `api.service.js`, `auth.service.js`, `tmdb.service.js`, `category.service.js`, `movie.service.js`, dan `src/utils/ui.js` (navbar global, toast, modal, skeleton).
-- Bangun **`login.html`** (Login / Register Supabase dengan gaya Hybrid Zerotsudios UI).
-- ⏸️ **Checkpoint 1C:** Review alur autentikasi, navigasi global, dan kontrak API service layer.
-
-#### 🔹 Sub-Fase 1D — Form Review Dinamis (`add.html`)
-- Autocomplete pencarian film via `/api/tmdb/search` & auto-fill metadata via `/api/tmdb/details`.
-- Pemilih **Kategori Lensa** (5 tab/kartu berwarna) -> slider metrik berubah dinamis mengikuti kategori terpilih.
-- Input **Personal Bias** (`+`/`-` dengan alasan), review teks, tags, dan live preview **Base Score**, **Final Score**, & **Tier Badge**.
-- Dukungan mode edit (`?edit=<reviewId>`) dan tambah lensa baru untuk film yang sudah ada (`?movieId=<movieId>`).
-- ⏸️ **Checkpoint 1D:** Review UX pengisian review, perubahan metrik dinamis, dan kalkulasi live score.
-
-#### 🔹 Sub-Fase 1E — Library Multi-Lens (`library.html`) & Movie Dossier (`view.html`)
-- **`library.html`**: Switcher tab **Overall** + **5 Kategori** (dengan indikator warna kategori), pencarian, sorting, dan kartu film `.card-tilty` yang menampilkan skor sesuai lensa aktif.
-- **`view.html`**: Dossier detail film dengan ringkasan **Overall Score**, tab switcher **Multi-Lens** (pindah antar ulasan kategori pada film yang sama), breakdown metrik chip, bias, dan tombol `+ Tambah Review Kategori Lain`.
-- ⏸️ **Checkpoint 1E:** End-to-end review alur Multi-Lens (contoh: *Deadpool* di Action/Blockbuster + Comedy -> cek di tab Action, Comedy, dan Overall).
-
----
-
-### 🔵 Fase 2 — Tier List, 2D Matrix Dinamis & Export PNG
-- **🔹 Sub-Fase 2A — Auto Tier List S–F (`tiers.html`):** Switcher Overall vs per Kategori dengan styling warna kategori.
-- **🔹 Sub-Fase 2B — Dynamic 2D Matrix (`matrix.html`):** Pilih kategori -> default X/Y axis otomatis -> bebas ganti sumbu X & Y di dalam Obsidian Plate console.
-- **🔹 Sub-Fase 2C — Shareable PNG Poster Export (`src/utils/export-image.js`):** Export Tier List & Matrix (1:1, 9:16, 16:9) bergaya Neobrutalist Poster.
-
----
+### 🔵 Fase 2 — Tier List, 2D Matrix Dinamis & Export PNG *(Di Dalam Ruang Koleksi)*
+- **🔹 Sub-Fase 2A — Auto Tier List S–F:** Aktifkan sub-tab **Tier List** di dalam `collection.html?cat=<slug>&tab=tiers` (Tier List khusus koleksi) + mode **Overall Tier List** di Collections Hub.
+- **🔹 Sub-Fase 2B — Dynamic 2D Matrix:** Aktifkan sub-tab **2D Matrix** di dalam `collection.html?cat=<slug>&tab=matrix` (Obsidian Plate console, default X/Y axis kategori + dropdown ganti sumbu X & Y bebas).
+- **🔹 Sub-Fase 2C — Shareable PNG Poster Export:** Export Tier List & 2D Matrix per koleksi ke PNG (1:1, 9:16, 16:9) bergaya Neobrutalist Poster.
 
 ### 🟣 Fase 3 — Community Feed & Cinephile Profile
-- **🔹 Sub-Fase 3A — Community Feed (`community.html`):** Feed publik dengan filter per kategori, S-Tier showcase, dan pencarian.
-- **🔹 Sub-Fase 3B — Cinephile Profile (`profile.html`):** Profil publik (`?u=@username`), statistik per kategori favorit, avatar, dan social links.
+- **🔹 Sub-Fase 3A — Community Feed (`community.html`):** Explore review publik per koleksi kategori, S-Tier showcase, dan pencarian.
+- **🔹 Sub-Fase 3B — Cinephile Profile (`profile.html`):** Profil publik (`?u=@username`), statistik per koleksi favorit, avatar, dan social links.
 
----
-
-### 🟡 Fase 4 — Future Expansion *(Ditahan sesuai arahan)*
-- **🔹 Sub-Fase 4A — Custom Category Builder & Clone Template** (`is_system = false`).
+### 🟡 Fase 4 — Future Expansion *(Ditahan)*
+- **🔹 Sub-Fase 4A — Custom Category Collection Builder & Clone Template** (`is_system = false`).
 - **🔹 Sub-Fase 4B — Letterboxd CSV Import/Export & Admin Dashboard**.

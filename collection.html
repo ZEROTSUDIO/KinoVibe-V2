@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Koleksi Kategori — KinoVibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col bg-paper">
+
+  <div id="kv-navbar"></div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 relative z-10">
+
+    <!-- Quick Collection Switcher Breadcrumb -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+      <a href="/library.html" class="font-mono text-xs font-bold uppercase underline hover:text-burst">
+        ← Semua Koleksi
+      </a>
+      <div id="quickCollectionLinks" class="flex flex-wrap gap-1.5"></div>
+    </div>
+
+    <!-- Collection Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7">
+      <div id="collectionStackedHeader" class="title-bar-stacked" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF;">
+        <span class="title-bar-tag" id="collectionHeaderTag">KOLEKSI 01 // METRIK</span>
+        <h1 class="title-bar-main" id="collectionHeaderTitle">MEMUAT KOLEKSI...</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <div id="collectionStatsPill" class="status-pill text-[11px]">
+          <span class="status-dot"></span>
+          <span>...</span>
+        </div>
+        <a
+          id="collectionAddMovieBtn"
+          href="/add.html"
+          class="btn-brutal text-xs"
+          style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
+        >
+          + Tambah Film
+        </a>
+      </div>
+    </div>
+
+    <!-- Workspace Sub-Tabs: FILMS | TIER LIST | 2D MATRIX -->
+    <div class="flex flex-wrap gap-2 pb-4 mb-6 border-b-2 border-ink">
+      <button type="button" data-subtab="films" class="lens-tab is-active" id="subtabFilms">
+        <span>01 · FILMS</span>
+      </button>
+      <button type="button" data-subtab="tiers" class="lens-tab" id="subtabTiers">
+        <span>02 · TIER LIST (S–F)</span>
+      </button>
+      <button type="button" data-subtab="matrix" class="lens-tab" id="subtabMatrix">
+        <span>03 · 2D MATRIX</span>
+      </button>
+    </div>
+
+    <!-- SUB-TAB 1: FILMS -->
+    <section id="panelFilms">
+      <div class="panel p-4 mb-7 bg-dim grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <div class="md:col-span-6">
+          <input
+            id="colSearchInput"
+            type="text"
+            class="input-brutal w-full"
+            placeholder="Cari judul film, tag, atau catatan di koleksi ini..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="md:col-span-3">
+          <select id="colSortSelect" class="input-brutal w-full">
+            <option value="score_desc">Sort: Skor Tertinggi</option>
+            <option value="score_asc">Sort: Skor Terendah</option>
+            <option value="recent">Sort: Terbaru Direview</option>
+            <option value="year_desc">Sort: Tahun Rilis Terbaru</option>
+            <option value="title_asc">Sort: Judul A–Z</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <select id="colStatusFilter" class="input-brutal w-full">
+            <option value="completed">Status: Completed</option>
+            <option value="all">Status: Semua</option>
+            <option value="watchlist">Status: Watchlist</option>
+            <option value="dropped">Status: Dropped</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="colLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="panel h-72 animate-pulse bg-dim"></div>
+        <div class="panel h-72 animate-pulse bg-dim"></div>
+        <div class="panel h-72 animate-pulse bg-dim"></div>
+      </div>
+
+      <div id="colEmpty" class="hidden panel-offset p-10 text-center space-y-4">
+        <div class="font-display text-4xl uppercase">BELUM ADA FILM DI KOLEKSI INI</div>
+        <p id="colEmptyText" class="font-body text-sm text-ink-soft max-w-md mx-auto"></p>
+        <a id="colEmptyCta" href="/add.html" class="btn-brutal">+ Tambah Film Pertama</a>
+      </div>
+
+      <div id="colGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- SUB-TAB 2: TIER LIST (READY FOR SUB-PHASE 2A) -->
+    <section id="panelTiers" class="hidden">
+      <div class="panel-offset overflow-hidden">
+        <div class="title-bar" id="tiersPlaceholderBar">
+          <span>AUTO TIER LIST S–F</span>
+          <span>SUB-FASE 2A</span>
+        </div>
+        <div class="p-8 sm:p-10 text-center space-y-3 bg-dim/40">
+          <div class="font-display text-4xl uppercase">TIER LIST KHUSUS KOLEKSI INI</div>
+          <p class="font-body text-sm text-ink-soft max-w-lg mx-auto">
+            Slot Tier List S–F khusus untuk koleksi ini sudah terpasang di dalam ruang kategori dan siap diaktifkan di <strong>Sub-Fase 2A</strong> lengkap dengan poster kartu &amp; export PNG.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUB-TAB 3: 2D MATRIX (READY FOR SUB-PHASE 2B) -->
+    <section id="panelMatrix" class="hidden">
+      <div class="panel-offset overflow-hidden bg-obsidian text-white">
+        <div class="title-bar" id="matrixPlaceholderBar">
+          <span>DYNAMIC 2D MATRIX CONSOLE</span>
+          <span>SUB-FASE 2B</span>
+        </div>
+        <div class="p-8 sm:p-10 text-center space-y-3">
+          <div class="font-display text-4xl uppercase text-white">2D MATRIX DINAMIS</div>
+          <p id="matrixPlaceholderDesc" class="font-body text-sm text-white/75 max-w-lg mx-auto"></p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module" src="/src/pages/collection.js"></script>
+</body>
+</html>

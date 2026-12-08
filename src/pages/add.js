@@ -9,12 +9,12 @@ import { renderNavbar, showToast, escapeHtml } from '../utils/ui.js';
 // State
 let currentUser = null;
 let categories = [];
-let selectedCategorySlug = 'blockbuster';
-let metricValues = {}; // preserved across category switches for shared keys like story/visual
-let biases = []; // [{ label: '', amount: 0.5 }]
+let lockedCategory = null;
+let metricValues = {};
+let biases = [];
 let editReviewId = null;
 let lockedMovieId = null;
-let existingCategoryReviews = new Map(); // category_slug -> reviewId (for duplicate awareness)
+let existingReviewInThisCategoryId = null;
 
 let movieMeta = {
   id: null,
@@ -29,9 +29,15 @@ let movieMeta = {
 };
 
 // DOM References
+const chooseCollectionScreen = document.getElementById('chooseCollectionScreen');
+const chooseCollectionGrid = document.getElementById('chooseCollectionGrid');
+const formScreen = document.getElementById('formScreen');
+
 const pageStackedHeader = document.getElementById('pageStackedHeader');
 const pageModeTag = document.getElementById('pageModeTag');
 const pageHeading = document.getElementById('pageHeading');
+const backToCollectionBtn = document.getElementById('backToCollectionBtn');
+const duplicateCategoryWarning = document.getElementById('duplicateCategoryWarning');
 
 const tmdbSearchWrapper = document.getElementById('tmdbSearchWrapper');
 const tmdbSearchInput = document.getElementById('tmdbSearchInput');
@@ -46,12 +52,8 @@ const movieYearInput = document.getElementById('movieYearInput');
 const moviePosterInput = document.getElementById('moviePosterInput');
 const movieRuntimeInput = document.getElementById('movieRuntimeInput');
 
-const categorySectionBar = document.getElementById('categorySectionBar');
-const selectedCategoryCode = document.getElementById('selectedCategoryCode');
-const categoryPickerGrid = document.getElementById('categoryPickerGrid');
-const duplicateCategoryWarning = document.getElementById('duplicateCategoryWarning');
-
 const metricsSectionBar = document.getElementById('metricsSectionBar');
+const metricsSectionLabel = document.getElementById('metricsSectionLabel');
 const dynamicMetricsContainer = document.getElementById('dynamicMetricsContainer');
 const biasFormulaHint = document.getElementById('biasFormulaHint');
 const biasListContainer = document.getElementById('biasListContainer');
@@ -81,12 +83,35 @@ const submitReviewBtn = document.getElementById('submitReviewBtn');
 const deleteReviewBtn = document.getElementById('deleteReviewBtn');
 const reviewForm = document.getElementById('reviewForm');
 
-function getActiveCategory() {
-  return categories.find((c) => c.slug === selectedCategorySlug) || categories[0];
+function renderChooseCollectionScreen(movieIdParam = null) {
+  chooseCollectionScreen.classList.remove('hidden');
+  formScreen.classList.add('hidden');
+
+  chooseCollectionGrid.innerHTML = categories.map((cat) => {
+    const href = movieIdParam
+      ? `/add.html?category=${encodeURIComponent(cat.slug)}&movieId=${encodeURIComponent(movieIdParam)}`
+      : `/add.html?category=${encodeURIComponent(cat.slug)}`;
+
+    return `
+      <a
+        href="${href}"
+        class="panel-offset overflow-hidden flex flex-col justify-between group"
+        style="--lens-accent:${cat.accent}; --lens-ink:${cat.accentInk};"
+      >
+        <div class="title-bar" style="background:${cat.accent}; color:${cat.accentInk}; border-bottom:1.5px solid #0A090D;">
+          <span>KOLEKSI ${cat.code}</span>
+          <span>PILIH →</span>
+        </div>
+        <div class="p-5 space-y-2">
+          <h2 class="font-display text-3xl uppercase leading-none">${escapeHtml(cat.name)}</h2>
+          <p class="font-mono text-[11px] text-ink-soft">${cat.metrics.map((m) => m.label).join(' · ')}</p>
+        </div>
+      </a>
+    `;
+  }).join('');
 }
 
 function ensureMetricDefaults(cat) {
-  if (!cat) return;
   for (const m of cat.metrics) {
     if (metricValues[m.key] === undefined) {
       metricValues[m.key] = 7.0;
@@ -95,16 +120,26 @@ function ensureMetricDefaults(cat) {
 }
 
 function applyCategoryTheme(cat) {
-  if (!cat) return;
+  document.title = editReviewId
+    ? `Edit Review ${cat.shortName} — KinoVibe`
+    : `Tambah ke ${cat.name} — KinoVibe`;
+
   pageStackedHeader.style.setProperty('--lens-accent', cat.accent);
   pageStackedHeader.style.setProperty('--lens-ink', cat.accentInk);
+  pageModeTag.textContent = editReviewId
+    ? `EDIT REVIEW // KOLEKSI ${cat.code} · ${cat.shortName.toUpperCase()}`
+    : `KOLEKSI ${cat.code} // TAMBAH FILM BARU`;
+  pageHeading.textContent = editReviewId
+    ? `EDIT DI ${cat.shortName.toUpperCase()}`
+    : `TAMBAH KE ${cat.name.toUpperCase()}`;
 
-  categorySectionBar.style.background = cat.accent;
-  categorySectionBar.style.color = cat.accentInk;
-  selectedCategoryCode.textContent = `${cat.code} // ${cat.shortName.toUpperCase()}`;
+  backToCollectionBtn.href = `/collection.html?cat=${encodeURIComponent(cat.slug)}`;
+  backToCollectionBtn.textContent = `← Ke Koleksi ${cat.shortName}`;
 
-  metricsSectionBar.style.background = '#0A090D';
-  metricsSectionBar.style.borderBottom = `3px solid ${cat.accent}`;
+  metricsSectionBar.style.background = cat.accent;
+  metricsSectionBar.style.color = cat.accentInk;
+  metricsSectionBar.style.borderBottom = '1.5px solid #0A090D';
+  metricsSectionLabel.textContent = `02 // PENILAIAN METRIK ${cat.shortName.toUpperCase()}`;
   biasFormulaHint.textContent = `(METRIK + BIAS) / ${cat.metrics.length}`;
 
   liveDossierCard.style.boxShadow = `8px 8px 0 ${cat.accent}`;
@@ -114,60 +149,13 @@ function applyCategoryTheme(cat) {
 
   submitReviewBtn.style.setProperty('--lens-accent', cat.accent);
   submitReviewBtn.style.setProperty('--lens-ink', cat.accentInk);
-}
-
-function renderCategoryPicker() {
-  categoryPickerGrid.innerHTML = categories.map((cat) => {
-    const isActive = cat.slug === selectedCategorySlug;
-    const existingId = existingCategoryReviews.get(cat.slug);
-    const isDuplicate = existingId && existingId !== editReviewId;
-
-    return `
-      <button
-        type="button"
-        data-cat-slug="${cat.slug}"
-        class="lens-tab flex-col items-start justify-between text-left p-3 ${isActive ? 'is-active' : ''}"
-        style="--lens-accent:${cat.accent}; --lens-ink:${cat.accentInk};"
-      >
-        <div class="w-full flex items-center justify-between gap-1">
-          <span class="font-mono text-[10px] opacity-80">${cat.code}</span>
-          ${isDuplicate ? '<span class="px-1 py-0.5 text-[9px] bg-obsidian text-white border border-ink">ADA</span>' : '<span class="lens-tab-dot"></span>'}
-        </div>
-        <span class="font-display text-base uppercase tracking-wide leading-tight mt-1">${escapeHtml(cat.shortName)}</span>
-      </button>
-    `;
-  }).join('');
-
-  categoryPickerGrid.querySelectorAll('[data-cat-slug]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      selectedCategorySlug = btn.dataset.catSlug;
-      const cat = getActiveCategory();
-      ensureMetricDefaults(cat);
-      applyCategoryTheme(cat);
-      renderCategoryPicker();
-      renderDynamicMetrics();
-      updateLivePreview();
-    });
-  });
-
-  // Duplicate warning check
-  const dupReviewId = existingCategoryReviews.get(selectedCategorySlug);
-  if (dupReviewId && dupReviewId !== editReviewId) {
-    const cat = getActiveCategory();
-    duplicateCategoryWarning.classList.remove('hidden');
-    duplicateCategoryWarning.innerHTML = `
-      ⚠️ Kamu sudah punya review <strong>${escapeHtml(cat.name)}</strong> untuk film ini.
-      <a href="/add.html?edit=${encodeURIComponent(dupReviewId)}" class="underline ml-1">Edit review yang ada →</a>
-      atau pilih kategori lain untuk menambah lensa baru.
-    `;
-  } else {
-    duplicateCategoryWarning.classList.add('hidden');
-  }
+  submitReviewBtn.textContent = editReviewId
+    ? `PERBARUI REVIEW ${cat.shortName.toUpperCase()} →`
+    : `SIMPAN KE ${cat.shortName.toUpperCase()} →`;
 }
 
 function renderDynamicMetrics() {
-  const cat = getActiveCategory();
-  if (!cat) return;
+  const cat = lockedCategory;
   ensureMetricDefaults(cat);
 
   dynamicMetricsContainer.innerHTML = cat.metrics.map((m) => {
@@ -212,7 +200,6 @@ function renderDynamicMetrics() {
     `;
   }).join('');
 
-  // Wire slider <-> number input two-way sync
   dynamicMetricsContainer.querySelectorAll('[data-metric-range]').forEach((slider) => {
     slider.addEventListener('input', () => {
       const key = slider.dataset.metricRange;
@@ -309,10 +296,9 @@ function renderBiases() {
 }
 
 function updateLivePreview() {
-  const cat = getActiveCategory();
+  const cat = lockedCategory;
   if (!cat) return;
 
-  // Movie metadata preview
   const title = movieTitleInput.value.trim() || 'JUDUL FILM';
   const year = movieYearInput.value.trim();
   const runtime = movieRuntimeInput.value.trim();
@@ -339,7 +325,6 @@ function updateLivePreview() {
     </span>
   `).join('');
 
-  // Score calculation
   const currentScores = {};
   for (const m of cat.metrics) {
     currentScores[m.key] = Number(metricValues[m.key] ?? 7.0);
@@ -395,27 +380,29 @@ function populateMovieFields(meta, { lockSearch = false } = {}) {
   updateLivePreview();
 }
 
-// Check if current user already has reviews for a movieId
-async function checkExistingLensesForMovie(movieId) {
-  existingCategoryReviews.clear();
-  if (!movieId || !currentUser) return;
+async function checkDuplicateInLockedCategory(movieId) {
+  existingReviewInThisCategoryId = null;
+  duplicateCategoryWarning.classList.add('hidden');
+  if (!movieId || !currentUser || !lockedCategory) return;
 
   try {
     const dossier = await MovieService.getMovieDossier(movieId, currentUser.id);
-    for (const r of dossier.reviews) {
-      existingCategoryReviews.set(r.category_slug, r.id);
-    }
-    if (dossier.reviews.length > 0) {
-      existingLensesBadge.textContent = `${dossier.reviews.length} LENSA ADA`;
-    } else {
-      existingLensesBadge.textContent = 'BARU';
+    existingLensesBadge.textContent = `${dossier.reviews.length} KOLEKSI`;
+    const dup = dossier.reviews.find((r) => r.category_slug === lockedCategory.slug && r.id !== editReviewId);
+    if (dup) {
+      existingReviewInThisCategoryId = dup.id;
+      duplicateCategoryWarning.classList.remove('hidden');
+      duplicateCategoryWarning.innerHTML = `
+        ⚠️ Film ini sudah ada di koleksi <strong>${escapeHtml(lockedCategory.name)}</strong>.
+        <a href="/add.html?edit=${encodeURIComponent(dup.id)}" class="underline ml-1">Edit review yang sudah ada →</a>
+      `;
     }
   } catch {
     // ignore
   }
 }
 
-// TMDB Autocomplete Search (debounced)
+// TMDB Autocomplete Search
 let searchTimer = null;
 tmdbSearchInput.addEventListener('input', () => {
   clearTimeout(searchTimer);
@@ -517,7 +504,7 @@ addBiasBtn.addEventListener('click', () => {
 reviewForm.addEventListener('submit', async (e) => {
   e.preventDefault();
 
-  const cat = getActiveCategory();
+  const cat = lockedCategory;
   const title = movieTitleInput.value.trim();
   if (!title) {
     showToast('Judul film wajib diisi.', 'warning');
@@ -525,10 +512,8 @@ reviewForm.addEventListener('submit', async (e) => {
     return;
   }
 
-  // Prevent accidental duplicate submission
-  const dupId = existingCategoryReviews.get(cat.slug);
-  if (dupId && dupId !== editReviewId) {
-    showToast(`Kamu sudah punya review ${cat.shortName} untuk film ini. Pilih kategori lain atau edit review lama.`, 'warning');
+  if (existingReviewInThisCategoryId) {
+    showToast(`Film ini sudah ada di koleksi ${cat.shortName}. Klik link edit di banner kuning di atas.`, 'warning');
     return;
   }
 
@@ -537,7 +522,6 @@ reviewForm.addEventListener('submit', async (e) => {
   submitReviewBtn.textContent = 'MENYIMPAN...';
 
   try {
-    // 1. Resolve canonical movie ID
     let movieId = lockedMovieId || movieMeta.id;
     if (!movieId) {
       const savedMovie = await MovieService.upsertCanonicalMovie({
@@ -554,13 +538,11 @@ reviewForm.addEventListener('submit', async (e) => {
       movieMeta.id = movieId;
     }
 
-    // 2. Build clean metric_scores object strictly for active category metrics
     const cleanScores = {};
     for (const m of cat.metrics) {
       cleanScores[m.key] = Math.max(0, Math.min(10, Number(metricValues[m.key] ?? 5.0)));
     }
 
-    // 3. Build clean biases array
     const cleanBiases = biases
       .map((b) => ({
         amount: parseFloat(String(b.amount).replace(',', '.')),
@@ -568,7 +550,6 @@ reviewForm.addEventListener('submit', async (e) => {
       }))
       .filter((b) => Number.isFinite(b.amount) && b.amount !== 0);
 
-    // 4. Parse tags
     const cleanTags = tagsInput.value
       .split(',')
       .map((t) => t.trim().toLowerCase())
@@ -588,43 +569,16 @@ reviewForm.addEventListener('submit', async (e) => {
     if (editReviewId) {
       await MovieService.updateReview(editReviewId, reviewPayload);
       showToast(`Review ${cat.shortName} untuk "${title}" berhasil diperbarui!`, 'success');
-      setTimeout(() => {
-        window.location.href = `/view.html?id=${encodeURIComponent(movieId)}&lens=${encodeURIComponent(cat.slug)}`;
-      }, 500);
-      return;
     } else {
       await MovieService.createReview(reviewPayload);
-      showToast(`Review ${cat.shortName} untuk "${title}" berhasil disimpan!`, 'success');
-      setTimeout(() => {
-        window.location.href = `/view.html?id=${encodeURIComponent(movieId)}&lens=${encodeURIComponent(cat.slug)}`;
-      }, 500);
-      return;
+      showToast(`"${title}" berhasil ditambahkan ke koleksi ${cat.shortName}!`, 'success');
     }
 
-    // Refresh existing lenses so user can immediately add another lens or go to dossier
-    await checkExistingLensesForMovie(movieId);
-    renderCategoryPicker();
-
-    // If user created a brand new review, switch to add-another-lens state for easy multi-lens flow
-    if (!editReviewId) {
-      const nextCat = categories.find((c) => !existingCategoryReviews.has(c.slug));
-      if (nextCat) {
-        lockedMovieId = movieId;
-        populateMovieFields({ id: movieId, title }, { lockSearch: true });
-        selectedCategorySlug = nextCat.slug;
-        applyCategoryTheme(nextCat);
-        renderCategoryPicker();
-        renderDynamicMetrics();
-        biases = [];
-        renderBiases();
-        reviewTextInput.value = '';
-        updateLivePreview();
-        showToast(`Mau tambah lensa ${nextCat.shortName} juga untuk "${title}"? Form sudah siap!`, 'info', 4500);
-      }
-    }
+    setTimeout(() => {
+      window.location.href = `/view.html?id=${encodeURIComponent(movieId)}&lens=${encodeURIComponent(cat.slug)}`;
+    }, 500);
   } catch (err) {
     showToast(err.message || 'Gagal menyimpan review.', 'error');
-  } finally {
     submitReviewBtn.disabled = false;
     submitReviewBtn.textContent = origLabel;
   }
@@ -632,24 +586,24 @@ reviewForm.addEventListener('submit', async (e) => {
 
 // Delete Handler (Edit Mode)
 deleteReviewBtn.addEventListener('click', async () => {
-  if (!editReviewId) return;
-  const confirmed = window.confirm('Yakin ingin menghapus review kategori ini? Review kategori lain pada film yang sama tidak akan terhapus.');
+  if (!editReviewId || !lockedCategory) return;
+  const confirmed = window.confirm(`Hapus review dari koleksi ${lockedCategory.name}? Review film ini di koleksi lain tidak akan terhapus.`);
   if (!confirmed) return;
 
   try {
     await MovieService.deleteReview(editReviewId);
     showToast('Review berhasil dihapus.', 'info');
     setTimeout(() => {
-      window.location.href = '/library.html';
-    }, 500);
+      window.location.href = `/collection.html?cat=${encodeURIComponent(lockedCategory.slug)}`;
+    }, 450);
   } catch (err) {
     showToast(err.message || 'Gagal menghapus review.', 'error');
   }
 });
 
-// Initialize Page
+// Init
 async function init() {
-  await renderNavbar({ active: 'add' });
+  await renderNavbar({ active: 'library' });
   currentUser = await AuthService.requireAuth('/login.html');
   if (!currentUser) return;
 
@@ -657,62 +611,52 @@ async function init() {
   const params = new URLSearchParams(window.location.search);
   const paramEdit = params.get('edit');
   const paramMovieId = params.get('movieId');
-  const paramCategory = params.get('category');
-
-  if (paramCategory && categories.some((c) => c.slug === paramCategory)) {
-    selectedCategorySlug = paramCategory;
-  }
+  const paramCategory = params.get('category') || params.get('cat');
 
   if (paramEdit) {
-    // EDIT MODE
     editReviewId = paramEdit;
     try {
       const review = await MovieService.getReviewById(editReviewId);
+      lockedCategory = categories.find((c) => c.slug === review.category_slug) || categories[0];
       lockedMovieId = review.movie_id;
-      selectedCategorySlug = review.category_slug;
       metricValues = { ...(review.metric_scores || {}) };
       biases = Array.isArray(review.biases) ? review.biases.map((b) => ({ ...b })) : [];
 
-      pageModeTag.textContent = 'EDIT ENTRY // UPDATE LENS REVIEW';
-      pageHeading.textContent = 'EDIT REVIEW FILM';
-      submitReviewBtn.textContent = 'PERBARUI REVIEW →';
+      formScreen.classList.remove('hidden');
       deleteReviewBtn.classList.remove('hidden');
-
       populateMovieFields(review.movie || {}, { lockSearch: true });
       reviewTextInput.value = review.review_text || '';
       tagsInput.value = Array.isArray(review.tags) ? review.tags.join(', ') : '';
       statusSelect.value = review.status || 'completed';
       isPublicCheckbox.checked = Boolean(review.is_public);
-
-      await checkExistingLensesForMovie(lockedMovieId);
+      await checkDuplicateInLockedCategory(lockedMovieId);
     } catch (err) {
       showToast(err.message || 'Gagal memuat review untuk diedit.', 'error');
+      return;
     }
-  } else if (paramMovieId) {
-    // ADD ANOTHER LENS MODE
-    lockedMovieId = paramMovieId;
-    try {
-      const movie = await MovieService.getMovieById(lockedMovieId);
-      await checkExistingLensesForMovie(lockedMovieId);
+  } else {
+    lockedCategory = categories.find((c) => c.slug === paramCategory);
+    if (!lockedCategory) {
+      // No valid category specified -> show Choose Collection screen first
+      renderChooseCollectionScreen(paramMovieId);
+      return;
+    }
 
-      // Auto-pick first category that hasn't been reviewed yet
-      const available = categories.find((c) => !existingCategoryReviews.has(c.slug));
-      if (available && !paramCategory) {
-        selectedCategorySlug = available.slug;
+    formScreen.classList.remove('hidden');
+    if (paramMovieId) {
+      lockedMovieId = paramMovieId;
+      try {
+        const movie = await MovieService.getMovieById(lockedMovieId);
+        populateMovieFields(movie, { lockSearch: true });
+        await checkDuplicateInLockedCategory(lockedMovieId);
+      } catch (err) {
+        showToast(err.message || 'Gagal memuat data film.', 'error');
       }
-
-      pageModeTag.textContent = 'MULTI-LENS // TAMBAH KATEGORI BARU';
-      pageHeading.textContent = 'TAMBAH LENSA REVIEW';
-      populateMovieFields(movie, { lockSearch: true });
-    } catch (err) {
-      showToast(err.message || 'Gagal memuat data film.', 'error');
     }
   }
 
-  const activeCat = getActiveCategory();
-  ensureMetricDefaults(activeCat);
-  applyCategoryTheme(activeCat);
-  renderCategoryPicker();
+  ensureMetricDefaults(lockedCategory);
+  applyCategoryTheme(lockedCategory);
   renderDynamicMetrics();
   renderBiases();
   updateLivePreview();

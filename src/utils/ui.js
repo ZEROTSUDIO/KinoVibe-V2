@@ -91,9 +91,6 @@ export async function renderNavbar({ active = '' } = {}) {
 
   const authControls = user
     ? `
-      <a href="/add.html" class="btn-brutal py-1.5 px-3 text-[11px]" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);">
-        + Review
-      </a>
       <span class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2.5 py-1 border-[1.5px] border-ink bg-dim">
         <span class="w-2 h-2 rounded-full bg-teal border border-ink"></span>
         ${escapeHtml(displayName)}
@@ -117,14 +114,13 @@ export async function renderNavbar({ active = '' } = {}) {
           </div>
           <div>
             <div class="font-display text-2xl leading-none tracking-wide uppercase">KINOVIBE</div>
-            <div class="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-soft">MULTI-LENS DOSSIER</div>
+            <div class="font-mono text-[10px] tracking-[0.14em] uppercase text-ink-soft">MULTI-LENS COLLECTIONS</div>
           </div>
         </a>
 
-        <nav class="hidden md:flex items-center gap-1.5 font-mono text-xs font-bold uppercase">
+        <nav class="flex items-center gap-1.5 font-mono text-xs font-bold uppercase">
           ${navLink('/', 'Home', 'home')}
-          ${navLink('/library.html', 'Library', 'library')}
-          ${navLink('/add.html', 'Add Review', 'add')}
+          ${navLink('/library.html', 'Collections', 'library')}
         </nav>
 
         <div class="flex items-center gap-2">
