@@ -55,10 +55,18 @@ function renderHero() {
     backdropEl.style.backgroundImage = `url('${movie.backdrop_url}')`;
   }
 
-  tmdbTagEl.textContent = [
-    targetAuthor ? `REVIEWED BY ${(targetAuthor.display_name || targetAuthor.username || 'CINEPHILE').toUpperCase()}` : null,
-    movie.tmdb_id ? `TMDB #${movie.tmdb_id}` : 'MANUAL ENTRY'
-  ].filter(Boolean).join(' · ');
+  if (targetAuthor) {
+    const authorHref = targetAuthor.username
+      ? `/profile.html?u=${encodeURIComponent(targetAuthor.username)}`
+      : `/profile.html?id=${encodeURIComponent(targetAuthor.id)}`;
+    const authorName = targetAuthor.display_name || targetAuthor.username || 'Cinephile';
+    tmdbTagEl.innerHTML = `
+      <a href="${authorHref}" class="hover:text-gold underline transition-colors">REVIEWED BY ${escapeHtml(authorName.toUpperCase())}</a>
+      · ${movie.tmdb_id ? `TMDB #${movie.tmdb_id}` : 'MANUAL ENTRY'}
+    `;
+  } else {
+    tmdbTagEl.textContent = movie.tmdb_id ? `TMDB #${movie.tmdb_id}` : 'MANUAL ENTRY';
+  }
 
   if (movie.poster_url) {
     posterEl.src = movie.poster_url;

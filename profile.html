@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinephile Profile — KinoVibe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+</head>
+<body class="min-h-screen flex flex-col bg-paper">
+
+  <div id="kv-navbar"></div>
+
+  <main class="flex-1 relative z-10">
+
+    <!-- Loading State -->
+    <div id="profileLoading" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 space-y-6">
+      <div class="panel h-56 animate-pulse bg-dim"></div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="panel h-24 animate-pulse bg-dim"></div>
+        <div class="panel h-24 animate-pulse bg-dim"></div>
+        <div class="panel h-24 animate-pulse bg-dim"></div>
+        <div class="panel h-24 animate-pulse bg-dim"></div>
+      </div>
+    </div>
+
+    <!-- Error / Not Found State -->
+    <div id="profileError" class="hidden max-w-2xl mx-auto px-4 sm:px-6 py-20 text-center space-y-4">
+      <div class="font-display text-5xl uppercase">PROFILE NOT FOUND</div>
+      <p id="profileErrorMsg" class="font-body text-sm text-ink-soft">We couldn't find a cinephile profile at this address.</p>
+      <a href="/community.html" class="btn-brutal btn-brutal-dark text-xs">← Explore Community Feed</a>
+    </div>
+
+    <!-- Profile Content -->
+    <div id="profileContent" class="hidden">
+
+      <!-- TOP HERO: OBSIDIAN CINEPHILE DOSSIER CARD -->
+      <section class="bg-obsidian text-white border-b-2 border-ink relative overflow-hidden">
+        <div class="absolute inset-0 halftone-light pointer-events-none"></div>
+        <div id="profileAccentTopBar" class="h-2 w-full bg-burst"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 relative z-10">
+          <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+
+            <!-- Avatar + Identity -->
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6 min-w-0">
+              <div id="profileAvatarFrame" class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 bg-paper border-2 border-ink shadow-[6px_6px_0_#E8631F] overflow-hidden flex items-center justify-center"></div>
+
+              <div class="space-y-2 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="profileFavBadge" class="badge-lens text-[10px] py-0.5 px-2">FAV: BLOCKBUSTER</span>
+                  <span id="profileHandleTag" class="hidden font-mono text-xs text-gold font-bold"></span>
+                </div>
+                <h1 id="profileDisplayName" class="font-display text-4xl sm:text-5xl uppercase leading-none tracking-wide"></h1>
+                <p id="profileBio" class="font-body text-sm text-white/75 max-w-xl leading-relaxed"></p>
+                <div id="profileSocialsBar" class="flex flex-wrap items-center gap-2 pt-1"></div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <button type="button" id="shareProfileBtn" class="btn-brutal text-xs py-2 px-3.5">
+                Copy Share Link
+              </button>
+              <button
+                type="button"
+                id="editProfileBtn"
+                class="hidden btn-brutal text-xs py-2 px-4"
+                style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
+              >
+                Edit Profile
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- MAIN BODY: STATS + COLLECTION BREAKDOWN + SHOWCASE -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
+
+        <!-- 4 Headline Cinephile Stats -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="panel-offset p-4 bg-paper">
+            <div class="font-mono text-[10px] font-bold uppercase text-ink-soft">PUBLIC REVIEWS</div>
+            <div id="statTotalReviews" class="font-display text-4xl leading-none mt-1">0</div>
+          </div>
+          <div class="panel-offset p-4 bg-paper">
+            <div class="font-mono text-[10px] font-bold uppercase text-ink-soft">UNIQUE FILMS</div>
+            <div id="statUniqueFilms" class="font-display text-4xl leading-none mt-1">0</div>
+          </div>
+          <div class="panel-offset p-4 bg-paper">
+            <div class="font-mono text-[10px] font-bold uppercase text-ink-soft">AVERAGE SCORE</div>
+            <div id="statAvgScore" class="font-display text-4xl leading-none mt-1 text-burst">0.0</div>
+          </div>
+          <div class="panel-offset p-4 bg-gold/25">
+            <div class="font-mono text-[10px] font-bold uppercase text-ink">S-TIER MASTERPIECES</div>
+            <div id="statSTierCount" class="font-display text-4xl leading-none mt-1">0</div>
+          </div>
+        </section>
+
+        <!-- 5-Collection Taste Breakdown (Click to filter showcase) -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
+              COLLECTION BREAKDOWN (CLICK TO FILTER)
+            </div>
+            <button type="button" id="profileClearCatBtn" class="hidden font-mono text-[11px] font-bold uppercase underline hover:text-burst">
+              Show All Collections
+            </button>
+          </div>
+          <div id="profileCollectionStrip" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+        </section>
+
+        <!-- Showcase Controls: REVIEWS GRID vs PUBLIC TIER LIST -->
+        <section class="space-y-6 pt-4 border-t-2 border-ink">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="tabProfileReviews" class="lens-tab is-active" style="--lens-accent:#0A0812; --lens-ink:#FFFFFF;">
+                01 · PUBLIC REVIEWS
+              </button>
+              <button type="button" id="tabProfileTiers" class="lens-tab" style="--lens-accent:#D4A318; --lens-ink:#0A090D;">
+                02 · TIER LIST (S–F)
+              </button>
+            </div>
+            <div class="w-full sm:w-64">
+              <input
+                id="profileSearchInput"
+                type="text"
+                class="input-brutal w-full py-2 text-xs"
+                placeholder="Search film or tag..."
+                autocomplete="off"
+              />
+            </div>
+          </div>
+
+          <!-- Empty Showcase -->
+          <div id="profileReviewsEmpty" class="hidden panel-offset p-10 text-center space-y-3">
+            <div class="font-display text-3xl uppercase">NO REVIEWS IN THIS VIEW</div>
+            <p class="font-body text-sm text-ink-soft">No public completed reviews matched this collection filter.</p>
+          </div>
+
+          <!-- Reviews Grid -->
+          <div id="profileReviewsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+          <div id="profilePagination" class="hidden"></div>
+
+          <!-- Public Tier List -->
+          <div id="profileTierListRoot" class="hidden"></div>
+        </section>
+
+      </div>
+    </div>
+
+  </main>
+
+  <!-- OWNER EDIT PROFILE MODAL -->
+  <div id="editProfileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/80 backdrop-blur-[2px]">
+    <div class="w-full max-w-2xl max-h-[92vh] bg-paper border-2 border-ink shadow-[10px_10px_0_#0A090D] flex flex-col overflow-hidden">
+      <div class="title-bar bg-obsidian text-white">
+        <span>EDIT CINEPHILE PROFILE</span>
+        <button type="button" id="closeEditProfileBtn" class="px-2 py-0.5 border border-white/40 hover:bg-white hover:text-ink font-mono text-xs">
+          ESC ✕
+        </button>
+      </div>
+
+      <form id="editProfileForm" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+
+        <!-- Avatar Live Preview + Presets -->
+        <div class="p-4 bg-dim border-[1.5px] border-ink space-y-3">
+          <div class="flex items-center gap-4">
+            <div id="editAvatarPreview" class="w-16 h-16 shrink-0 bg-paper border-2 border-ink shadow-[3px_3px_0_#0A090D] overflow-hidden flex items-center justify-center"></div>
+            <div class="flex-1 min-w-0">
+              <label for="editAvatarInput" class="block font-mono text-[10px] font-bold uppercase tracking-wider mb-1">
+                Avatar Emoji or Image URL
+              </label>
+              <input id="editAvatarInput" type="text" class="input-brutal w-full py-1.5 text-xs" placeholder="Pick an emoji below or paste https://..." />
+            </div>
+          </div>
+          <div id="avatarEmojiGrid" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="editDisplayNameInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              Display Name *
+            </label>
+            <input id="editDisplayNameInput" type="text" required maxlength="50" class="input-brutal w-full" placeholder="Your name" />
+          </div>
+          <div>
+            <label for="editUsernameInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+              Public @username
+            </label>
+            <input id="editUsernameInput" type="text" maxlength="24" class="input-brutal w-full" placeholder="e.g. weng_kino" />
+            <div class="font-mono text-[9px] text-ink-soft mt-1">3–24 chars (a-z, 0-9, _). Used for shareable URL ?u=@username</div>
+          </div>
+        </div>
+
+        <div>
+          <label for="editFavCategorySelect" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+            Favorite Collection
+          </label>
+          <select id="editFavCategorySelect" class="input-brutal w-full"></select>
+        </div>
+
+        <div>
+          <label for="editBioInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
+            Bio / Film Taste Tagline
+          </label>
+          <textarea id="editBioInput" rows="3" maxlength="260" class="input-brutal w-full font-body text-sm" placeholder="Tell fellow cinephiles what kind of movies you obsess over..."></textarea>
+        </div>
+
+        <div class="space-y-3 pt-2 border-t border-ink/20">
+          <div class="font-mono text-[11px] font-bold uppercase tracking-wider">SOCIAL LINKS (HANDLE OR FULL URL)</div>
+          <div id="editSocialsFields" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-ink/20">
+          <button type="button" id="cancelEditProfileBtn" class="btn-brutal text-xs py-2.5 px-4">Cancel</button>
+          <button
+            type="submit"
+            id="saveProfileBtn"
+            class="btn-brutal text-xs py-2.5 px-5"
+            style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
+          >
+            Save Profile →
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="/src/pages/profile.js"></script>
+</body>
+</html>

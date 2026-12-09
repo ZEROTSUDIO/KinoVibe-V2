@@ -17,7 +17,8 @@ export default defineConfig(({ mode }) => {
           library: resolve(__dirname, 'library.html'),
           collection: resolve(__dirname, 'collection.html'),
           view: resolve(__dirname, 'view.html'),
-          community: resolve(__dirname, 'community.html')
+          community: resolve(__dirname, 'community.html'),
+          profile: resolve(__dirname, 'profile.html')
         }
       }
     },

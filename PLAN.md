@@ -71,11 +71,11 @@
 
 ---
 
-### 🟣 Phase 3 — Community Feed & Cinephile Profile *(In Progress)*
+### 🟣 Phase 3 — Community Feed & Cinephile Profile *(Completed)*
 - [x] **Sub-Phase 3A — Community Feed (`community.html`)**
   - [x] Public reviews feed filterable by Collection (`Blockbuster`, `Horror`, `Comedy`, `Animation`, `Drama`), `Recent / S-Tier / Top Rated` modes, top tags, search, pagination, and reviewer attribution in `view.html`
-- [ ] **Sub-Phase 3B — Cinephile Profile (`profile.html`)**
-  - [ ] Public profile (`?u=@username`), stats per collection, avatar presets, favorite collection highlight, and social links
+- [x] **Sub-Phase 3B — Cinephile Profile (`profile.html`)**
+  - [x] Public profile (`?u=@username` & `?id=uuid`), headline cinephile stats, 5-collection breakdown, public reviews & Tier List showcase, avatar emoji/URL presets, favorite collection highlight, owner edit modal, and verified social links (Letterboxd, X, Instagram, YouTube, Website)
 
 ---
 

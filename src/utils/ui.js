@@ -95,10 +95,14 @@ export async function renderNavbar({ active = '' } = {}) {
       <button type="button" id="kv-add-movie-btn" class="btn-brutal py-1.5 px-3 text-[11px]" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);">
         + Add Film
       </button>
-      <span class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2.5 py-1 border-[1.5px] border-ink bg-dim">
+      <a
+        href="/profile.html"
+        title="Open My Cinephile Profile"
+        class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2.5 py-1 border-[1.5px] border-ink transition-colors ${active === 'profile' ? 'bg-obsidian text-white shadow-[2px_2px_0_#D4A318]' : 'bg-dim text-ink hover:bg-obsidian hover:text-white'}"
+      >
         <span class="w-2 h-2 rounded-full bg-teal border border-ink"></span>
         ${escapeHtml(displayName)}
-      </span>
+      </a>
       <button type="button" id="kv-logout-btn" class="btn-brutal py-1.5 px-3 text-[11px]">
         Logout
       </button>
