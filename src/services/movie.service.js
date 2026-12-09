@@ -10,10 +10,10 @@ export const MovieService = {
   async upsertCanonicalMovie(moviePayload) {
     const supabase = getSupabase();
     const user = await AuthService.getCurrentUser();
-    if (!user) throw new Error('Kamu harus login terlebih dahulu.');
+    if (!user) throw new Error('You must sign in first.');
 
     const cleanTitle = (moviePayload.title || '').trim();
-    if (!cleanTitle) throw new Error('Judul film wajib diisi.');
+    if (!cleanTitle) throw new Error('Movie title is required.');
 
     // 1. Check existing movie by tmdb_id first to avoid duplicates
     if (moviePayload.tmdb_id) {
@@ -69,7 +69,7 @@ export const MovieService = {
   async createReview({ movieId, categorySlug, metricScores, biases = [], reviewText = '', tags = [], isPublic = true, status = 'completed' }) {
     const supabase = getSupabase();
     const user = await AuthService.getCurrentUser();
-    if (!user) throw new Error('Kamu harus login terlebih dahulu.');
+    if (!user) throw new Error('You must sign in first.');
 
     const { data, error } = await supabase
       .from('reviews')
@@ -89,7 +89,7 @@ export const MovieService = {
 
     if (error) {
       if (error.code === '23505') {
-        throw new Error('Kamu sudah punya review untuk film ini di kategori tersebut. Edit review yang ada atau pilih kategori lain.');
+        throw new Error('You already have a review for this film in this collection. Edit the existing review or choose another collection.');
       }
       throw error;
     }
@@ -121,7 +121,7 @@ export const MovieService = {
 
     if (error) {
       if (error.code === '23505') {
-        throw new Error('Sudah ada review lain untuk film ini di kategori yang dipilih.');
+        throw new Error('Another review already exists for this film in the selected collection.');
       }
       throw error;
     }

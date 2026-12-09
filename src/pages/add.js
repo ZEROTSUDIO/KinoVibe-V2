@@ -99,8 +99,8 @@ function renderChooseCollectionScreen(movieIdParam = null) {
         style="--lens-accent:${cat.accent}; --lens-ink:${cat.accentInk};"
       >
         <div class="title-bar" style="background:${cat.accent}; color:${cat.accentInk}; border-bottom:1.5px solid #0A090D;">
-          <span>KOLEKSI ${cat.code}</span>
-          <span>PILIH →</span>
+          <span>COLLECTION ${cat.code}</span>
+          <span>SELECT →</span>
         </div>
         <div class="p-5 space-y-2">
           <h2 class="font-display text-3xl uppercase leading-none">${escapeHtml(cat.name)}</h2>
@@ -121,26 +121,26 @@ function ensureMetricDefaults(cat) {
 
 function applyCategoryTheme(cat) {
   document.title = editReviewId
-    ? `Edit Review ${cat.shortName} — KinoVibe`
-    : `Tambah ke ${cat.name} — KinoVibe`;
+    ? `Edit ${cat.shortName} Review — KinoVibe`
+    : `Add to ${cat.name} — KinoVibe`;
 
   pageStackedHeader.style.setProperty('--lens-accent', cat.accent);
   pageStackedHeader.style.setProperty('--lens-ink', cat.accentInk);
   pageModeTag.textContent = editReviewId
-    ? `EDIT REVIEW // KOLEKSI ${cat.code} · ${cat.shortName.toUpperCase()}`
-    : `KOLEKSI ${cat.code} // TAMBAH FILM BARU`;
+    ? `EDIT REVIEW // COLLECTION ${cat.code} · ${cat.shortName.toUpperCase()}`
+    : `COLLECTION ${cat.code} // ADD NEW FILM`;
   pageHeading.textContent = editReviewId
-    ? `EDIT DI ${cat.shortName.toUpperCase()}`
-    : `TAMBAH KE ${cat.name.toUpperCase()}`;
+    ? `EDIT IN ${cat.shortName.toUpperCase()}`
+    : `ADD TO ${cat.name.toUpperCase()}`;
 
   backToCollectionBtn.href = `/collection.html?cat=${encodeURIComponent(cat.slug)}`;
-  backToCollectionBtn.textContent = `← Ke Koleksi ${cat.shortName}`;
+  backToCollectionBtn.textContent = `← Back to ${cat.shortName}`;
 
   metricsSectionBar.style.background = cat.accent;
   metricsSectionBar.style.color = cat.accentInk;
   metricsSectionBar.style.borderBottom = '1.5px solid #0A090D';
-  metricsSectionLabel.textContent = `02 // PENILAIAN METRIK ${cat.shortName.toUpperCase()}`;
-  biasFormulaHint.textContent = `(METRIK + BIAS) / ${cat.metrics.length}`;
+  metricsSectionLabel.textContent = `02 // ${cat.shortName.toUpperCase()} METRICS`;
+  biasFormulaHint.textContent = `(METRICS + BIAS) / ${cat.metrics.length}`;
 
   liveDossierCard.style.boxShadow = `8px 8px 0 ${cat.accent}`;
   liveDossierTopBar.style.background = cat.accent;
@@ -150,8 +150,8 @@ function applyCategoryTheme(cat) {
   submitReviewBtn.style.setProperty('--lens-accent', cat.accent);
   submitReviewBtn.style.setProperty('--lens-ink', cat.accentInk);
   submitReviewBtn.textContent = editReviewId
-    ? `PERBARUI REVIEW ${cat.shortName.toUpperCase()} →`
-    : `SIMPAN KE ${cat.shortName.toUpperCase()} →`;
+    ? `UPDATE ${cat.shortName.toUpperCase()} REVIEW →`
+    : `SAVE TO ${cat.shortName.toUpperCase()} →`;
 }
 
 function renderDynamicMetrics() {
@@ -229,7 +229,7 @@ function renderBiases() {
   if (biases.length === 0) {
     biasListContainer.innerHTML = `
       <div class="font-mono text-[11px] text-ink-soft italic">
-        Belum ada Personal Bias. Klik tombol di bawah untuk menambahkan bonus (+) atau penalti (-).
+        No Personal Bias yet. Click below to add a bonus (+) or penalty (-).
       </div>
     `;
     return;
@@ -254,7 +254,7 @@ function renderBiases() {
           type="text"
           data-bias-label="${idx}"
           value="${escapeHtml(b.label || '')}"
-          placeholder="Alasan bias (misal: Soundtrack juara)"
+          placeholder="Reason (e.g. Incredible soundtrack)"
           class="input-brutal w-full"
         />
       </div>
@@ -264,7 +264,7 @@ function renderBiases() {
           data-bias-remove="${idx}"
           class="btn-brutal w-full py-2.5 px-2 text-xs"
           style="--lens-accent:#D91E2B; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
-          aria-label="Hapus bias"
+          aria-label="Remove bias"
         >✕</button>
       </div>
     </div>
@@ -299,14 +299,14 @@ function updateLivePreview() {
   const cat = lockedCategory;
   if (!cat) return;
 
-  const title = movieTitleInput.value.trim() || 'JUDUL FILM';
+  const title = movieTitleInput.value.trim() || 'FILM TITLE';
   const year = movieYearInput.value.trim();
   const runtime = movieRuntimeInput.value.trim();
   const poster = moviePosterInput.value.trim();
 
   previewMovieTitle.textContent = title;
   previewMovieMeta.textContent = [
-    year || 'TAHUN ?',
+    year || 'YEAR ?',
     runtime ? `${runtime} MIN` : null
   ].filter(Boolean).join(' · ');
 
@@ -387,14 +387,14 @@ async function checkDuplicateInLockedCategory(movieId) {
 
   try {
     const dossier = await MovieService.getMovieDossier(movieId, currentUser.id);
-    existingLensesBadge.textContent = `${dossier.reviews.length} KOLEKSI`;
+    existingLensesBadge.textContent = `${dossier.reviews.length} ${dossier.reviews.length === 1 ? 'COLLECTION' : 'COLLECTIONS'}`;
     const dup = dossier.reviews.find((r) => r.category_slug === lockedCategory.slug && r.id !== editReviewId);
     if (dup) {
       existingReviewInThisCategoryId = dup.id;
       duplicateCategoryWarning.classList.remove('hidden');
       duplicateCategoryWarning.innerHTML = `
-        ⚠️ Film ini sudah ada di koleksi <strong>${escapeHtml(lockedCategory.name)}</strong>.
-        <a href="/add.html?edit=${encodeURIComponent(dup.id)}" class="underline ml-1">Edit review yang sudah ada →</a>
+        ⚠️ This film is already in <strong>${escapeHtml(lockedCategory.name)}</strong>.
+        <a href="/add.html?edit=${encodeURIComponent(dup.id)}" class="underline ml-1">Edit existing review →</a>
       `;
     }
   } catch {
@@ -418,11 +418,11 @@ tmdbSearchInput.addEventListener('input', () => {
   searchTimer = setTimeout(async () => {
     try {
       const results = await TmdbService.searchMovies(query);
-      tmdbStatusBadge.textContent = `${results.length} HASIL`;
+      tmdbStatusBadge.textContent = `${results.length} RESULTS`;
 
       if (results.length === 0) {
         tmdbResultsDropdown.innerHTML = `
-          <div class="p-3 font-mono text-xs text-ink-soft">Tidak ada hasil di TMDB. Kamu tetap bisa isi judul secara manual di bawah.</div>
+          <div class="p-3 font-mono text-xs text-ink-soft">No TMDB matches found. You can still enter the film title manually below.</div>
         `;
       } else {
         tmdbResultsDropdown.innerHTML = results.slice(0, 7).map((item) => `
@@ -452,10 +452,10 @@ tmdbSearchInput.addEventListener('input', () => {
               populateMovieFields(detail);
               tmdbSearchInput.value = detail.title;
               tmdbStatusBadge.textContent = 'TMDB LINKED ✓';
-              showToast(`Metadata "${detail.title}" berhasil dimuat dari TMDB!`, 'success');
+              showToast(`Loaded "${detail.title}" metadata from TMDB!`, 'success');
             } catch (err) {
               tmdbStatusBadge.textContent = 'ERROR';
-              showToast(err.message || 'Gagal mengambil detail TMDB', 'error');
+              showToast(err.message || 'Failed to fetch TMDB details.', 'error');
             }
           });
         });
@@ -464,7 +464,7 @@ tmdbSearchInput.addEventListener('input', () => {
       tmdbResultsDropdown.classList.remove('hidden');
     } catch (err) {
       tmdbStatusBadge.textContent = 'ERR';
-      showToast(err.message || 'Gagal mencari di TMDB', 'error');
+      showToast(err.message || 'TMDB search failed.', 'error');
     }
   }, 320);
 });
@@ -507,19 +507,19 @@ reviewForm.addEventListener('submit', async (e) => {
   const cat = lockedCategory;
   const title = movieTitleInput.value.trim();
   if (!title) {
-    showToast('Judul film wajib diisi.', 'warning');
+    showToast('Film title is required.', 'warning');
     movieTitleInput.focus();
     return;
   }
 
   if (existingReviewInThisCategoryId) {
-    showToast(`Film ini sudah ada di koleksi ${cat.shortName}. Klik link edit di banner kuning di atas.`, 'warning');
+    showToast(`This film is already in ${cat.shortName}. Click the edit link in the banner above.`, 'warning');
     return;
   }
 
   submitReviewBtn.disabled = true;
   const origLabel = submitReviewBtn.textContent;
-  submitReviewBtn.textContent = 'MENYIMPAN...';
+  submitReviewBtn.textContent = 'SAVING...';
 
   try {
     let movieId = lockedMovieId || movieMeta.id;
@@ -568,17 +568,17 @@ reviewForm.addEventListener('submit', async (e) => {
 
     if (editReviewId) {
       await MovieService.updateReview(editReviewId, reviewPayload);
-      showToast(`Review ${cat.shortName} untuk "${title}" berhasil diperbarui!`, 'success');
+      showToast(`Updated ${cat.shortName} review for "${title}"!`, 'success');
     } else {
       await MovieService.createReview(reviewPayload);
-      showToast(`"${title}" berhasil ditambahkan ke koleksi ${cat.shortName}!`, 'success');
+      showToast(`Added "${title}" to ${cat.shortName}!`, 'success');
     }
 
     setTimeout(() => {
       window.location.href = `/view.html?id=${encodeURIComponent(movieId)}&lens=${encodeURIComponent(cat.slug)}`;
     }, 500);
   } catch (err) {
-    showToast(err.message || 'Gagal menyimpan review.', 'error');
+    showToast(err.message || 'Failed to save review.', 'error');
     submitReviewBtn.disabled = false;
     submitReviewBtn.textContent = origLabel;
   }
@@ -587,17 +587,17 @@ reviewForm.addEventListener('submit', async (e) => {
 // Delete Handler (Edit Mode)
 deleteReviewBtn.addEventListener('click', async () => {
   if (!editReviewId || !lockedCategory) return;
-  const confirmed = window.confirm(`Hapus review dari koleksi ${lockedCategory.name}? Review film ini di koleksi lain tidak akan terhapus.`);
+  const confirmed = window.confirm(`Remove this review from ${lockedCategory.name}? Reviews in other collections will remain intact.`);
   if (!confirmed) return;
 
   try {
     await MovieService.deleteReview(editReviewId);
-    showToast('Review berhasil dihapus.', 'info');
+    showToast('Review deleted.', 'info');
     setTimeout(() => {
       window.location.href = `/collection.html?cat=${encodeURIComponent(lockedCategory.slug)}`;
     }, 450);
   } catch (err) {
-    showToast(err.message || 'Gagal menghapus review.', 'error');
+    showToast(err.message || 'Failed to delete review.', 'error');
   }
 });
 
@@ -631,7 +631,7 @@ async function init() {
       isPublicCheckbox.checked = Boolean(review.is_public);
       await checkDuplicateInLockedCategory(lockedMovieId);
     } catch (err) {
-      showToast(err.message || 'Gagal memuat review untuk diedit.', 'error');
+      showToast(err.message || 'Failed to load review for editing.', 'error');
       return;
     }
   } else {
@@ -650,7 +650,7 @@ async function init() {
         populateMovieFields(movie, { lockSearch: true });
         await checkDuplicateInLockedCategory(lockedMovieId);
       } catch (err) {
-        showToast(err.message || 'Gagal memuat data film.', 'error');
+        showToast(err.message || 'Failed to load film data.', 'error');
       }
     }
   }

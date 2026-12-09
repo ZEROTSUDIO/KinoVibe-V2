@@ -15,7 +15,7 @@ export const TmdbService = {
     const res = await fetch(`/api/tmdb/search?query=${encodeURIComponent(q)}&page=${page}`);
     if (!res.ok) {
       const errBody = await res.json().catch(() => ({}));
-      throw new Error(errBody.error || `TMDB search gagal (${res.status})`);
+      throw new Error(errBody.error || `TMDB search failed (${res.status})`);
     }
 
     const data = await res.json();
@@ -30,12 +30,12 @@ export const TmdbService = {
   },
 
   async getMovieDetails(tmdbId) {
-    if (!tmdbId) throw new Error('TMDB ID wajib diisi');
+    if (!tmdbId) throw new Error('TMDB ID is required.');
 
     const res = await fetch(`/api/tmdb/details?id=${encodeURIComponent(tmdbId)}`);
     if (!res.ok) {
       const errBody = await res.json().catch(() => ({}));
-      throw new Error(errBody.error || `Gagal memuat detail TMDB (${res.status})`);
+      throw new Error(errBody.error || `Failed to load TMDB details (${res.status})`);
     }
 
     const item = await res.json();

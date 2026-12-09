@@ -64,11 +64,11 @@ function renderHero() {
   metaLineEl.textContent = [
     movie.year || 'TBA',
     movie.runtime ? `${movie.runtime} MIN` : null,
-    `${reviews.length} LENSA KATEGORI`
+    `${reviews.length} ${reviews.length === 1 ? 'COLLECTION' : 'COLLECTIONS'}`
   ].filter(Boolean).join(' · ');
 
   titleEl.textContent = movie.title;
-  overviewEl.textContent = movie.overview || 'Belum ada sinopsis untuk film ini.';
+  overviewEl.textContent = movie.overview || 'No synopsis available for this film.';
 
   genresEl.innerHTML = (movie.tmdb_genres || []).map((g) => `
     <span class="px-2 py-0.5 bg-white/10 border border-white/25 font-mono text-[10px] uppercase text-white/85">
@@ -81,7 +81,7 @@ function renderHero() {
   overallTierEl.textContent = tier.label;
   overallTierEl.style.background = tier.color;
   overallTierEl.style.color = tier.ink;
-  lensCountEl.textContent = `${reviews.length} LENSA AKTIF`;
+  lensCountEl.textContent = `${reviews.length} ACTIVE ${reviews.length === 1 ? 'LENS' : 'LENSES'}`;
 
   const existingSlugs = new Set(reviews.map((r) => r.category_slug));
   const remainingCats = categories.filter((c) => !existingSlugs.has(c.slug));
@@ -142,7 +142,7 @@ function renderLensTabs() {
 function renderActiveLensPanel() {
   const review = dossier.reviews.find((r) => r.category_slug === activeCategorySlug) || dossier.reviews[0];
   if (!review) {
-    activeLensPanel.innerHTML = `<div class="p-8 text-center font-mono text-xs text-ink-soft">Belum ada review untuk film ini.</div>`;
+    activeLensPanel.innerHTML = `<div class="p-8 text-center font-mono text-xs text-ink-soft">No reviews available for this film yet.</div>`;
     return;
   }
 
@@ -186,7 +186,7 @@ function renderActiveLensPanel() {
           </div>
         `;
       }).join('')
-    : `<span class="font-mono text-xs text-ink-soft">Tidak ada Personal Bias pada lensa ini.</span>`;
+    : `<span class="font-mono text-xs text-ink-soft">No Personal Bias applied on this lens.</span>`;
 
   const tagsHtml = (review.tags || []).length > 0
     ? review.tags.map((t) => `<span class="badge-white text-[10px]">#${escapeHtml(t)}</span>`).join('')
@@ -196,10 +196,10 @@ function renderActiveLensPanel() {
     ? `
       <div class="flex flex-wrap gap-2">
         <a href="/add.html?edit=${encodeURIComponent(review.id)}" class="btn-brutal text-xs py-2 px-3.5" style="--lens-accent:${cat.accent}; --lens-ink:${cat.accentInk}; background:var(--lens-accent); color:var(--lens-ink);">
-          Edit Lensa Ini
+          Edit Review
         </a>
         <button type="button" id="deleteActiveLensBtn" class="btn-brutal text-xs py-2 px-3.5" style="--lens-accent:#D91E2B; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);">
-          Hapus Lensa
+          Delete Lens
         </button>
       </div>
     `
@@ -207,7 +207,7 @@ function renderActiveLensPanel() {
 
   activeLensPanel.innerHTML = `
     <div class="title-bar" style="background:${cat.accent}; color:${cat.accentInk}; border-bottom:2px solid #0A090D;">
-      <span>LENSA ${cat.code} // ${escapeHtml(cat.name)}</span>
+      <span>LENS ${cat.code} // ${escapeHtml(cat.name)}</span>
       <span>STATUS: ${escapeHtml(review.status).toUpperCase()} · ${review.is_public ? 'PUBLIC' : 'PRIVATE'}</span>
     </div>
 
@@ -237,7 +237,7 @@ function renderActiveLensPanel() {
 
       <!-- 4 Category Metrics Grid -->
       <div>
-        <div class="font-mono text-xs font-bold uppercase tracking-wider mb-3">BREAKDOWN METRIK ${escapeHtml(cat.shortName)}</div>
+        <div class="font-mono text-xs font-bold uppercase tracking-wider mb-3">${escapeHtml(cat.shortName)} METRIC BREAKDOWN</div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           ${metricsHtml}
         </div>
@@ -253,9 +253,9 @@ function renderActiveLensPanel() {
 
       <!-- Written Review -->
       <div>
-        <div class="font-mono text-xs font-bold uppercase tracking-wider mb-3">CATATAN / ULASAN</div>
+        <div class="font-mono text-xs font-bold uppercase tracking-wider mb-3">REVIEW NOTES</div>
         <div class="p-5 bg-dim border-[1.5px] border-ink font-body text-sm leading-relaxed whitespace-pre-line">
-          ${review.review_text ? escapeHtml(review.review_text) : '<span class="font-mono text-xs text-ink-soft italic">Belum ada catatan tertulis untuk lensa ini.</span>'}
+          ${review.review_text ? escapeHtml(review.review_text) : '<span class="font-mono text-xs text-ink-soft italic">No written notes for this lens yet.</span>'}
         </div>
       </div>
 
@@ -267,11 +267,11 @@ function renderActiveLensPanel() {
   const delBtn = activeLensPanel.querySelector('#deleteActiveLensBtn');
   if (delBtn) {
     delBtn.addEventListener('click', async () => {
-      const ok = window.confirm(`Hapus review lensa ${cat.name} untuk "${dossier.movie.title}"?`);
+      const ok = window.confirm(`Delete ${cat.name} review for "${dossier.movie.title}"?`);
       if (!ok) return;
       try {
         await MovieService.deleteReview(review.id);
-        showToast(`Lensa ${cat.shortName} berhasil dihapus.`, 'info');
+        showToast(`${cat.shortName} lens deleted.`, 'info');
         dossier.reviews = dossier.reviews.filter((r) => r.id !== review.id);
         if (dossier.reviews.length === 0) {
           setTimeout(() => { window.location.href = '/library.html'; }, 450);
@@ -280,7 +280,7 @@ function renderActiveLensPanel() {
         activeCategorySlug = dossier.reviews[0].category_slug;
         window.location.href = `/view.html?id=${encodeURIComponent(dossier.movie.id)}&lens=${encodeURIComponent(activeCategorySlug)}`;
       } catch (err) {
-        showToast(err.message || 'Gagal menghapus lensa.', 'error');
+        showToast(err.message || 'Failed to delete lens.', 'error');
       }
     });
   }
@@ -294,7 +294,7 @@ async function init() {
   const requestedLens = params.get('lens');
 
   if (!movieId) {
-    showError('Parameter ?id film tidak ditemukan di URL.');
+    showError('Missing ?id parameter in URL.');
     return;
   }
 
@@ -304,7 +304,7 @@ async function init() {
     dossier = await MovieService.getMovieDossier(movieId, currentUser?.id || null);
 
     if (!dossier.reviews || dossier.reviews.length === 0) {
-      showError('Belum ada review yang bisa ditampilkan untuk film ini.');
+      showError('No reviews found for this film.');
       return;
     }
 
@@ -319,7 +319,7 @@ async function init() {
     renderLensTabs();
     renderActiveLensPanel();
   } catch (err) {
-    showError(err.message || 'Gagal memuat dossier film.');
+    showError(err.message || 'Failed to load film dossier.');
   }
 }
 

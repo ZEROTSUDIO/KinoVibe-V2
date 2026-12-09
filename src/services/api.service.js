@@ -9,7 +9,7 @@ export function getSupabase() {
 
   if (!isSupabaseConfigured()) {
     throw new Error(
-      'Supabase belum dikonfigurasi. Pastikan VITE_SUPABASE_URL dan VITE_SUPABASE_PUBLISHABLE_KEY sudah diisi di .env'
+      'Supabase is not configured. Please set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env'
     );
   }
 

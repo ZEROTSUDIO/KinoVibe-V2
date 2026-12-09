@@ -3,6 +3,7 @@ import { AuthService } from '../services/auth.service.js';
 import { CategoryService } from '../services/category.service.js';
 import { MovieService } from '../services/movie.service.js';
 import { calcOverallScore, getTierForScore, formatScore } from '../utils/scoring.js';
+import { renderTierList } from '../utils/tierlist.js';
 import { renderNavbar, showToast, escapeHtml } from '../utils/ui.js';
 
 let currentUser = null;
@@ -11,6 +12,7 @@ let allReviews = [];
 let searchQuery = '';
 let sortBy = 'score_desc';
 let statusFilter = 'completed';
+let overallViewMode = 'grid'; // 'grid' | 'tiers'
 
 const hubStatsPill = document.getElementById('hubStatsPill');
 const collectionsLoading = document.getElementById('collectionsLoading');
@@ -18,9 +20,12 @@ const collectionsGrid = document.getElementById('collectionsGrid');
 const overallSearchInput = document.getElementById('overallSearchInput');
 const overallSortSelect = document.getElementById('overallSortSelect');
 const overallStatusFilter = document.getElementById('overallStatusFilter');
+const overallViewGridBtn = document.getElementById('overallViewGridBtn');
+const overallViewTierBtn = document.getElementById('overallViewTierBtn');
 const overallEmpty = document.getElementById('overallEmpty');
 const overallEmptyText = document.getElementById('overallEmptyText');
 const overallGrid = document.getElementById('overallGrid');
+const overallTierListRoot = document.getElementById('overallTierListRoot');
 
 function getCategory(slug) {
   return categories.find((c) => c.slug === slug) || categories[0];
@@ -28,7 +33,7 @@ function getCategory(slug) {
 
 function renderCollectionsHub() {
   const uniqueMovies = new Set(allReviews.map((r) => r.movie_id)).size;
-  hubStatsPill.innerHTML = `<span class="status-dot"></span><span>${categories.length} KOLEKSI · ${uniqueMovies} FILM · ${allReviews.length} REVIEW</span>`;
+  hubStatsPill.innerHTML = `<span class="status-dot"></span><span>${categories.length} COLLECTIONS · ${uniqueMovies} FILMS · ${allReviews.length} REVIEWS</span>`;
 
   collectionsGrid.innerHTML = categories.map((cat) => {
     const catReviews = allReviews.filter((r) => r.category_slug === cat.slug);
@@ -47,8 +52,8 @@ function renderCollectionsHub() {
       <article class="panel-offset flex flex-col justify-between overflow-hidden" style="--lens-accent:${cat.accent}; --lens-ink:${cat.accentInk};">
         <div>
           <div class="title-bar" style="background:${cat.accent}; color:${cat.accentInk}; border-bottom:1.5px solid #0A090D;">
-            <span>KOLEKSI ${cat.code}</span>
-            <span>${catReviews.length} FILM</span>
+            <span>COLLECTION ${cat.code}</span>
+            <span>${catReviews.length} ${catReviews.length === 1 ? 'FILM' : 'FILMS'}</span>
           </div>
 
           <div class="p-5 space-y-4">
@@ -76,7 +81,7 @@ function renderCollectionsHub() {
               </div>
             ` : `
               <div class="p-2.5 bg-dim border border-dashed border-ink/50 font-mono text-[10px] text-ink-soft">
-                Belum ada film di koleksi ini.
+                No films in this collection yet.
               </div>
             `}
           </div>
@@ -87,7 +92,7 @@ function renderCollectionsHub() {
             href="/collection.html?cat=${encodeURIComponent(cat.slug)}"
             class="col-span-8 px-4 py-3 bg-obsidian text-white hover:opacity-90 transition-opacity flex items-center justify-between"
           >
-            <span>BUKA KOLEKSI</span>
+            <span>OPEN COLLECTION</span>
             <span>→</span>
           </a>
           <a
@@ -153,12 +158,42 @@ function renderOverallSection() {
     }
   });
 
+  if (overallViewMode === 'tiers') {
+    overallGrid.classList.add('hidden');
+    overallEmpty.classList.add('hidden');
+    overallTierListRoot.classList.remove('hidden');
+
+    // Tier List always ranks completed movies matching search
+    const completedMovies = movies.filter((item) => item.reviews.some((r) => r.status === 'completed'));
+    const tierItems = completedMovies.map((item) => ({
+      movieId: item.movie.id,
+      title: item.movie.title,
+      year: item.movie.year,
+      posterUrl: item.movie.poster_url,
+      score: item.overallScore,
+      href: `/view.html?id=${encodeURIComponent(item.movie.id)}`,
+      metaLabel: `${item.reviews.length} ${item.reviews.length === 1 ? 'LENS' : 'LENSES'}`
+    }));
+
+    renderTierList(overallTierListRoot, tierItems, {
+      title: 'OVERALL TIER LIST',
+      subtitle: 'ALL COLLECTIONS COMBINED · S–F RANKING',
+      accent: '#D4A318',
+      accentInk: '#0A090D',
+      emptyCtaHref: '/add.html',
+      emptyCtaLabel: '+ Add Your First Film'
+    });
+    return;
+  }
+
+  overallTierListRoot.classList.add('hidden');
+
   if (movies.length === 0) {
     overallGrid.classList.add('hidden');
     overallEmpty.classList.remove('hidden');
     overallEmptyText.textContent = searchQuery
-      ? `Tidak ada film yang cocok dengan kata kunci "${searchQuery}".`
-      : 'Pilih salah satu Koleksi Kategori di atas untuk mulai menambahkan film pertamamu!';
+      ? `No films matched "${searchQuery}".`
+      : 'Choose a Category Collection above to log your first film review!';
     return;
   }
 
@@ -186,7 +221,7 @@ function renderOverallSection() {
       <article class="card-tilty flex flex-col justify-between overflow-hidden" style="--r:${tilt};">
         <div>
           <div class="title-bar">
-            <span>${m.year || 'TBA'} · ${item.reviews.length} KOLEKSI</span>
+            <span>${m.year || 'TBA'} · ${item.reviews.length} ${item.reviews.length === 1 ? 'LENS' : 'LENSES'}</span>
             <span>OVERALL AVG</span>
           </div>
 
@@ -214,7 +249,7 @@ function renderOverallSection() {
         </div>
 
         <a href="/view.html?id=${encodeURIComponent(m.id)}" class="px-4 py-2.5 bg-dim border-t border-ink font-mono text-[10px] font-bold uppercase flex items-center justify-between hover:bg-obsidian hover:text-white transition-colors">
-          <span>BUKA DOSSIER FILM</span>
+          <span>OPEN FILM DOSSIER</span>
           <span>→</span>
         </a>
       </article>
@@ -237,6 +272,16 @@ overallStatusFilter.addEventListener('change', () => {
   renderOverallSection();
 });
 
+function setOverallViewMode(mode) {
+  overallViewMode = mode;
+  overallViewGridBtn.classList.toggle('is-active', mode === 'grid');
+  overallViewTierBtn.classList.toggle('is-active', mode === 'tiers');
+  renderOverallSection();
+}
+
+overallViewGridBtn.addEventListener('click', () => setOverallViewMode('grid'));
+overallViewTierBtn.addEventListener('click', () => setOverallViewMode('tiers'));
+
 async function init() {
   await renderNavbar({ active: 'library' });
   currentUser = await AuthService.requireAuth('/login.html');
@@ -249,7 +294,7 @@ async function init() {
     renderOverallSection();
   } catch (err) {
     collectionsLoading.classList.add('hidden');
-    showToast(err.message || 'Gagal memuat Collections Hub.', 'error');
+    showToast(err.message || 'Failed to load Collections Hub.', 'error');
   }
 }
 

@@ -3,6 +3,8 @@ import { AuthService } from '../services/auth.service.js';
 import { CategoryService } from '../services/category.service.js';
 import { MovieService } from '../services/movie.service.js';
 import { calcOverallScore, getTierForScore, formatScore } from '../utils/scoring.js';
+import { renderTierList } from '../utils/tierlist.js';
+import { renderDynamicMatrix } from '../utils/matrix.js';
 import { renderNavbar, showToast, escapeHtml } from '../utils/ui.js';
 
 let currentUser = null;
@@ -26,9 +28,8 @@ const subtabButtons = document.querySelectorAll('[data-subtab]');
 const panelFilms = document.getElementById('panelFilms');
 const panelTiers = document.getElementById('panelTiers');
 const panelMatrix = document.getElementById('panelMatrix');
-const tiersPlaceholderBar = document.getElementById('tiersPlaceholderBar');
-const matrixPlaceholderBar = document.getElementById('matrixPlaceholderBar');
-const matrixPlaceholderDesc = document.getElementById('matrixPlaceholderDesc');
+const tierListRoot = document.getElementById('collectionTierListRoot');
+const matrixRoot = document.getElementById('collectionMatrixRoot');
 
 const searchInput = document.getElementById('colSearchInput');
 const sortSelect = document.getElementById('colSortSelect');
@@ -45,16 +46,16 @@ function applyCollectionTheme() {
 
   stackedHeader.style.setProperty('--lens-accent', cat.accent);
   stackedHeader.style.setProperty('--lens-ink', cat.accentInk);
-  headerTag.textContent = `KOLEKSI ${cat.code} // ${cat.metrics.map((m) => m.label).join(' · ')}`;
+  headerTag.textContent = `COLLECTION ${cat.code} // ${cat.metrics.map((m) => m.label).join(' · ')}`;
   headerTitle.textContent = cat.name;
 
   addMovieBtn.href = `/add.html?category=${encodeURIComponent(cat.slug)}`;
-  addMovieBtn.textContent = `+ Tambah Film ke ${cat.shortName}`;
+  addMovieBtn.textContent = `+ Add to ${cat.shortName}`;
   addMovieBtn.style.setProperty('--lens-accent', cat.accent);
   addMovieBtn.style.setProperty('--lens-ink', cat.accentInk);
 
   emptyCta.href = `/add.html?category=${encodeURIComponent(cat.slug)}`;
-  emptyCta.textContent = `+ Tambah Film ke ${cat.shortName}`;
+  emptyCta.textContent = `+ Add Film to ${cat.shortName}`;
   emptyCta.style.setProperty('--lens-accent', cat.accent);
   emptyCta.style.setProperty('--lens-ink', cat.accentInk);
   emptyCta.style.background = cat.accent;
@@ -64,14 +65,6 @@ function applyCollectionTheme() {
     btn.style.setProperty('--lens-accent', cat.accent);
     btn.style.setProperty('--lens-ink', cat.accentInk);
   });
-
-  tiersPlaceholderBar.style.background = cat.accent;
-  tiersPlaceholderBar.style.color = cat.accentInk;
-  matrixPlaceholderBar.style.background = cat.accent;
-  matrixPlaceholderBar.style.color = cat.accentInk;
-  matrixPlaceholderDesc.innerHTML = `
-    Sumbu default untuk koleksi <strong>${escapeHtml(cat.name)}</strong> adalah <strong>${escapeHtml(cat.defaultX.toUpperCase())} vs ${escapeHtml(cat.defaultY.toUpperCase())}</strong> (dan bebas diganti ke metrik lain). Siap diaktifkan di <strong>Sub-Fase 2B</strong>!
-  `;
 
   quickCollectionLinks.innerHTML = categories.map((c) => {
     const isCurrent = c.slug === cat.slug;
@@ -89,7 +82,30 @@ function applyCollectionTheme() {
 
 function setSubtab(tab) {
   activeSubtab = tab;
-  subtabButtons.forEach((btn) => {
+  function renderCollectionTierList() {
+  const cat = activeCategory;
+  const completedItems = reviews
+    .filter((r) => r.status === 'completed' && r.movie)
+    .map((r) => ({
+      movieId: r.movie.id,
+      title: r.movie.title,
+      year: r.movie.year,
+      posterUrl: r.movie.poster_url,
+      score: Number(r.final_score || 0),
+      href: `/view.html?id=${encodeURIComponent(r.movie.id)}&lens=${encodeURIComponent(cat.slug)}`
+    }));
+
+  renderTierList(tierListRoot, completedItems, {
+    title: `${cat.name.toUpperCase()} TIER LIST`,
+    subtitle: `COLLECTION ${cat.code} · S–F RANKING`,
+    accent: cat.accent,
+    accentInk: cat.accentInk,
+    emptyCtaHref: `/add.html?category=${encodeURIComponent(cat.slug)}`,
+    emptyCtaLabel: `+ Add Film to ${cat.shortName}`
+  });
+}
+
+subtabButtons.forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.subtab === tab);
   });
 
@@ -110,7 +126,7 @@ function renderFilms() {
 
   statsPill.innerHTML = `
     <span class="status-dot" style="background:${cat.accent};"></span>
-    <span>${reviews.length} FILM${avg !== null ? ` · AVG ${formatScore(avg)}` : ''}</span>
+    <span>${reviews.length} ${reviews.length === 1 ? 'FILM' : 'FILMS'}${avg !== null ? ` · AVG ${formatScore(avg)}` : ''}</span>
   `;
 
   const filtered = reviews.filter((r) => {
@@ -141,8 +157,8 @@ function renderFilms() {
     gridEl.classList.add('hidden');
     emptyEl.classList.remove('hidden');
     emptyText.textContent = searchQuery
-      ? `Tidak ada film di koleksi ${cat.name} yang cocok dengan "${searchQuery}".`
-      : `Koleksi ${cat.name} masih kosong. Yuk tambahkan film pertamamu ke sini!`;
+      ? `No films in ${cat.name} matched "${searchQuery}".`
+      : `Your ${cat.name} collection is empty. Log your first film here!`;
     return;
   }
 
@@ -212,12 +228,35 @@ function renderFilms() {
         </div>
 
         <a href="/view.html?id=${encodeURIComponent(m.id)}&lens=${encodeURIComponent(cat.slug)}" class="px-4 py-2.5 bg-obsidian text-white font-mono text-[10px] font-bold uppercase flex items-center justify-between hover:opacity-90 transition-opacity">
-          <span>BUKA DOSSIER FILM</span>
+          <span>OPEN FILM DOSSIER</span>
           <span>→</span>
         </a>
       </article>
     `;
   }).join('');
+}
+
+function renderCollectionTierList() {
+  const cat = activeCategory;
+  const completedItems = reviews
+    .filter((r) => r.status === 'completed' && r.movie)
+    .map((r) => ({
+      movieId: r.movie.id,
+      title: r.movie.title,
+      year: r.movie.year,
+      posterUrl: r.movie.poster_url,
+      score: Number(r.final_score || 0),
+      href: `/view.html?id=${encodeURIComponent(r.movie.id)}&lens=${encodeURIComponent(cat.slug)}`
+    }));
+
+  renderTierList(tierListRoot, completedItems, {
+    title: `${cat.name.toUpperCase()} TIER LIST`,
+    subtitle: `COLLECTION ${cat.code} · S–F RANKING`,
+    accent: cat.accent,
+    accentInk: cat.accentInk,
+    emptyCtaHref: `/add.html?category=${encodeURIComponent(cat.slug)}`,
+    emptyCtaLabel: `+ Add Film to ${cat.shortName}`
+  });
 }
 
 subtabButtons.forEach((btn) => {
@@ -264,9 +303,11 @@ async function init() {
     reviews = await MovieService.getUserReviews(currentUser.id, { categorySlug: activeCategory.slug });
     loadingEl.classList.add('hidden');
     renderFilms();
+    renderCollectionTierList();
+    renderDynamicMatrix(matrixRoot, reviews, activeCategory);
   } catch (err) {
     loadingEl.classList.add('hidden');
-    showToast(err.message || 'Gagal memuat ruang koleksi.', 'error');
+    showToast(err.message || 'Failed to load collection workspace.', 'error');
   }
 }
 

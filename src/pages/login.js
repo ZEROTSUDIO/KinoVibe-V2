@@ -48,13 +48,13 @@ function setMode(nextMode) {
     tabRegister.classList.remove('is-active');
     displayNameGroup.classList.add('hidden');
     passwordInput.autocomplete = 'current-password';
-    authSubmitBtn.textContent = 'MASUK KE KINOVIBE →';
+    authSubmitBtn.textContent = 'SIGN IN TO KINOVIBE →';
   } else {
     tabRegister.classList.add('is-active');
     tabLogin.classList.remove('is-active');
     displayNameGroup.classList.remove('hidden');
     passwordInput.autocomplete = 'new-password';
-    authSubmitBtn.textContent = 'BUAT AKUN BARU →';
+    authSubmitBtn.textContent = 'CREATE NEW ACCOUNT →';
   }
 }
 
@@ -71,7 +71,7 @@ async function init() {
   await renderNavbar({ active: 'login' });
 
   if (!isSupabaseConfigured()) {
-    setAlert('Supabase belum dikonfigurasi di .env (VITE_SUPABASE_URL & VITE_SUPABASE_PUBLISHABLE_KEY).', 'warning');
+    setAlert('Supabase is not configured in .env (VITE_SUPABASE_URL & VITE_SUPABASE_PUBLISHABLE_KEY).', 'warning');
     return;
   }
 
@@ -83,7 +83,7 @@ async function init() {
       loggedInEmail.textContent = user.email;
     }
   } catch (err) {
-    setAlert(err.message || 'Gagal memeriksa sesi Supabase.');
+    setAlert(err.message || 'Failed to verify Supabase session.');
   }
 }
 
@@ -93,10 +93,10 @@ tabRegister.addEventListener('click', () => setMode('register'));
 logoutExistingBtn.addEventListener('click', async () => {
   try {
     await AuthService.signOut();
-    showToast('Berhasil logout.', 'info');
+    showToast('Signed out successfully.', 'info');
     window.location.reload();
   } catch (err) {
-    showToast(err.message || 'Gagal logout', 'error');
+    showToast(err.message || 'Failed to sign out.', 'error');
   }
 });
 
@@ -105,7 +105,7 @@ authForm.addEventListener('submit', async (e) => {
   setAlert('');
 
   if (!isSupabaseConfigured()) {
-    setAlert('Isi VITE_SUPABASE_URL dan VITE_SUPABASE_PUBLISHABLE_KEY di .env terlebih dahulu.');
+    setAlert('Please set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in .env first.');
     return;
   }
 
@@ -115,29 +115,29 @@ authForm.addEventListener('submit', async (e) => {
 
   authSubmitBtn.disabled = true;
   const prevLabel = authSubmitBtn.textContent;
-  authSubmitBtn.textContent = mode === 'login' ? 'MEMPROSES LOGIN...' : 'MENDAFTARKAN AKUN...';
+  authSubmitBtn.textContent = mode === 'login' ? 'SIGNING IN...' : 'CREATING ACCOUNT...';
 
   try {
     if (mode === 'login') {
       await AuthService.signIn(email, password);
-      showToast('Login berhasil! Selamat datang kembali.', 'success');
+      showToast('Signed in! Welcome back.', 'success');
       setTimeout(() => {
         window.location.href = getNextRedirectUrl();
       }, 450);
     } else {
       const result = await AuthService.signUp(email, password, displayName);
       if (result.session) {
-        showToast('Akun berhasil dibuat & langsung login!', 'success');
+        showToast('Account created and signed in!', 'success');
         setTimeout(() => {
           window.location.href = getNextRedirectUrl();
         }, 450);
       } else {
-        setAlert('Pendaftaran berhasil! Cek inbox email kamu untuk verifikasi akun sebelum login.', 'success');
+        setAlert('Account created! Check your email inbox to verify before signing in.', 'success');
         setMode('login');
       }
     }
   } catch (err) {
-    setAlert(err.message || 'Terjadi kesalahan autentikasi.');
+    setAlert(err.message || 'Authentication failed.');
   } finally {
     authSubmitBtn.disabled = false;
     authSubmitBtn.textContent = prevLabel;

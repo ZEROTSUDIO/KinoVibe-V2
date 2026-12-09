@@ -93,7 +93,7 @@ export async function renderNavbar({ active = '' } = {}) {
   const authControls = user
     ? `
       <button type="button" id="kv-add-movie-btn" class="btn-brutal py-1.5 px-3 text-[11px]" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);">
-        + Tambah Film
+        + Add Film
       </button>
       <span class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] font-bold px-2.5 py-1 border-[1.5px] border-ink bg-dim">
         <span class="w-2 h-2 rounded-full bg-teal border border-ink"></span>
@@ -105,7 +105,7 @@ export async function renderNavbar({ active = '' } = {}) {
     `
     : `
       <a href="/login.html" class="btn-brutal btn-brutal-dark py-1.5 px-4 text-[11px]">
-        Login / Daftar
+        Sign In / Join
       </a>
     `;
 
@@ -146,12 +146,12 @@ export async function renderNavbar({ active = '' } = {}) {
     logoutBtn.addEventListener('click', async () => {
       try {
         await AuthService.signOut();
-        showToast('Berhasil logout.', 'info');
+        showToast('Signed out successfully.', 'info');
         setTimeout(() => {
           window.location.href = '/login.html';
         }, 450);
       } catch (err) {
-        showToast(err.message || 'Gagal logout', 'error');
+        showToast(err.message || 'Failed to sign out.', 'error');
       }
     });
   }
@@ -181,8 +181,8 @@ export async function openCollectionPickerModal({ movieId = null } = {}) {
         class="group block border-2 border-ink bg-paper shadow-[4px_4px_0_#0A090D] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#0A090D] transition-all overflow-hidden"
       >
         <div class="px-3.5 py-2 font-mono text-[10px] font-bold uppercase tracking-widest flex items-center justify-between border-b-[1.5px] border-ink" style="background:${cat.accent}; color:${cat.accentInk};">
-          <span>KOLEKSI ${cat.code}</span>
-          <span>PILIH →</span>
+          <span>COLLECTION ${cat.code}</span>
+          <span>SELECT →</span>
         </div>
         <div class="p-3.5">
           <div class="font-display text-2xl uppercase leading-none text-ink">${escapeHtml(cat.name)}</div>
@@ -197,14 +197,14 @@ export async function openCollectionPickerModal({ movieId = null } = {}) {
   modal.innerHTML = `
     <div class="w-full max-w-2xl bg-paper border-2 border-ink shadow-[10px_10px_0_#0A090D] overflow-hidden">
       <div class="title-bar bg-obsidian text-white">
-        <span>TAMBAH FILM // PILIH KOLEKSI TUJUAN</span>
+        <span>ADD FILM // CHOOSE DESTINATION COLLECTION</span>
         <button type="button" id="kv-modal-close" class="px-2 py-0.5 border border-white/40 hover:bg-white hover:text-ink transition-colors font-mono text-xs">
           ESC ✕
         </button>
       </div>
       <div class="p-5 sm:p-6 space-y-4">
         <p class="font-body text-xs sm:text-sm text-ink-soft">
-          Pilih koleksi kategori tujuan terlebih dahulu — form review akan otomatis memakai 4 metrik khusus koleksi tersebut.
+          Pick a category collection first — the review form will automatically load that collection's 4 tailored metrics.
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           ${cardsHtml}

@@ -16,7 +16,7 @@ const SAMPLE_REVIEWS = [
     tier: 'A',
     bias: '+0.4',
     metrics: { story: 7.5, action: 8.8, visual: 8.0, fun: 9.0 },
-    excerpt: 'Aksi brutal dengan koreografi tajam dan pacing cepat meski budget lebih ramping dari blockbuster standar.'
+    excerpt: 'Brutal action with sharp choreography and relentless pacing despite a leaner budget than typical tentpoles.'
   },
   {
     id: 'rev-2',
@@ -28,7 +28,7 @@ const SAMPLE_REVIEWS = [
     tier: 'S',
     bias: '+0.6',
     metrics: { story: 8.0, visual: 8.5, humor: 9.6, fun: 9.3 },
-    excerpt: 'Meta-humor fourth-wall break yang hampir selalu kena sasaran — komedi superhero paling segar.'
+    excerpt: 'Meta fourth-wall humor that lands almost every single beat — the freshest superhero comedy around.'
   },
   {
     id: 'rev-3',
@@ -40,7 +40,7 @@ const SAMPLE_REVIEWS = [
     tier: 'S',
     bias: '+0.4',
     metrics: { story: 9.0, visual: 9.2, scary: 9.4, atmosphere: 9.6 },
-    excerpt: 'Teror psikologis yang pelan-pelan mencekik tanpa bergantung pada jumpscare murahan.'
+    excerpt: 'Slow-burn psychological dread that suffocates without relying on cheap jumpscares.'
   },
   {
     id: 'rev-4',
@@ -52,7 +52,7 @@ const SAMPLE_REVIEWS = [
     tier: 'S',
     bias: '+0.5',
     metrics: { story: 9.0, animation: 10.0, character: 9.2, vibe: 9.5 },
-    excerpt: 'Standar baru animasi modern — setiap dimensi punya gaya seni dan ritme visual berbeda.'
+    excerpt: 'A new benchmark for modern animation — every dimension bursts with its own art direction and rhythm.'
   },
   {
     id: 'rev-5',
@@ -64,7 +64,7 @@ const SAMPLE_REVIEWS = [
     tier: 'S',
     bias: '+0.3',
     metrics: { story: 9.0, acting: 9.4, emotion: 9.5, visual: 8.5 },
-    excerpt: 'Sunyi, dewasa, dan menyayat tanpa melodrama berlebihan. Adegan akhirnya membekas lama.'
+    excerpt: 'Quiet, mature, and devastating without melodrama. The final scene lingers long after credits roll.'
   },
   {
     id: 'rev-6',
@@ -76,7 +76,7 @@ const SAMPLE_REVIEWS = [
     tier: 'A',
     bias: '+0.2',
     metrics: { story: 8.5, visual: 8.8, humor: 9.2, fun: 8.9 },
-    excerpt: 'Editing komedi Edgar Wright luar biasa presisi — setiap setup dialog terbayar tuntas.'
+    excerpt: 'Precision Edgar Wright comedic editing — every single dialogue setup pays off brilliantly.'
   },
   {
     id: 'rev-7',
@@ -88,7 +88,7 @@ const SAMPLE_REVIEWS = [
     tier: 'B',
     bias: '0.0',
     metrics: { story: 8.0, visual: 7.5, scary: 6.5, atmosphere: 7.6 },
-    excerpt: 'Sebagai film zombie, tetap punya momen gore dan ketegangan nyata di babak ketiga.'
+    excerpt: 'As a zombie thriller, it still delivers genuine gore and third-act stakes.'
   }
 ];
 
@@ -174,7 +174,7 @@ function renderDemoCards() {
         <article class="card-tilty flex flex-col justify-between overflow-hidden" style="--r:${tilt};">
           <div>
             <div class="title-bar">
-              <span>${m.year} · ${m.reviews.length} LENSA</span>
+              <span>${m.year} · ${m.reviews.length} ${m.reviews.length > 1 ? 'LENSES' : 'LENS'}</span>
               <span>OVERALL AVG</span>
             </div>
             <div class="p-5">
@@ -193,7 +193,7 @@ function renderDemoCards() {
           </div>
           <div class="px-5 py-3 bg-dim border-t border-ink font-mono text-[10px] text-ink-soft flex justify-between">
             <span>${m.reviews.length > 1 ? 'MULTI-LENS COMBINED' : 'SINGLE LENS'}</span>
-            <span>CLICK TAB UNTUK DETAIL →</span>
+            <span>SWITCH TAB FOR DETAILS →</span>
           </div>
         </article>
       `;
