@@ -230,3 +230,120 @@ export async function openCollectionPickerModal({ movieId = null } = {}) {
 
   document.body.appendChild(modal);
 }
+
+/**
+ * Renders a Neobrutalist pagination bar with smart page buttons & page-size selector.
+ */
+export function renderPagination(container, {
+  page = 1,
+  pageSize = 12,
+  totalItems = 0,
+  accent = '#0A0812',
+  accentInk = '#FFFFFF',
+  onPageChange,
+  onPageSizeChange
+} = {}) {
+  if (!container) return;
+
+  if (totalItems === 0) {
+    container.innerHTML = '';
+    container.classList.add('hidden');
+    return;
+  }
+
+  container.classList.remove('hidden');
+  const effectiveSize = pageSize === 'all' ? totalItems : Math.max(1, Number(pageSize) || 12);
+  const totalPages = Math.max(1, Math.ceil(totalItems / effectiveSize));
+  const safePage = Math.max(1, Math.min(totalPages, Number(page) || 1));
+  const startIdx = (safePage - 1) * effectiveSize + 1;
+  const endIdx = Math.min(totalItems, safePage * effectiveSize);
+
+  // Build compact smart page number window (e.g. 1 ... 4 5 6 ... 9)
+  const pages = [];
+  if (totalPages <= 7) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+  } else {
+    pages.push(1);
+    if (safePage > 3) pages.push('...');
+    const from = Math.max(2, safePage - 1);
+    const to = Math.min(totalPages - 1, safePage + 1);
+    for (let i = from; i <= to; i++) pages.push(i);
+    if (safePage < totalPages - 2) pages.push('...');
+    pages.push(totalPages);
+  }
+
+  const pageBtnsHtml = totalPages > 1
+    ? `
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button
+          type="button"
+          data-page-nav="${safePage - 1}"
+          ${safePage <= 1 ? 'disabled' : ''}
+          class="px-2.5 py-1.5 border-[1.5px] border-ink bg-paper font-mono text-[11px] font-bold uppercase disabled:opacity-40 disabled:cursor-not-allowed hover:bg-dim"
+        >
+          ← Prev
+        </button>
+        ${pages.map((p) => {
+          if (p === '...') {
+            return `<span class="px-1.5 font-mono text-xs text-ink-soft select-none">…</span>`;
+          }
+          const isCurrent = p === safePage;
+          return `
+            <button
+              type="button"
+              data-page-nav="${p}"
+              class="min-w-[34px] px-2 py-1.5 border-[1.5px] border-ink font-mono text-[11px] font-bold transition-transform ${isCurrent ? 'shadow-[2px_2px_0_#0A090D] -translate-y-0.5' : 'bg-paper text-ink hover:bg-dim'}"
+              style="${isCurrent ? `background:${accent}; color:${accentInk};` : ''}"
+            >
+              ${p}
+            </button>
+          `;
+        }).join('')}
+        <button
+          type="button"
+          data-page-nav="${safePage + 1}"
+          ${safePage >= totalPages ? 'disabled' : ''}
+          class="px-2.5 py-1.5 border-[1.5px] border-ink bg-paper font-mono text-[11px] font-bold uppercase disabled:opacity-40 disabled:cursor-not-allowed hover:bg-dim"
+        >
+          Next →
+        </button>
+      </div>
+    `
+    : '';
+
+  const sizeOpt = (val, label) =>
+    `<option value="${val}" ${String(pageSize) === String(val) ? 'selected' : ''}>${label}</option>`;
+
+  container.innerHTML = `
+    <div class="mt-8 p-3.5 bg-dim border-[1.5px] border-ink shadow-[4px_4px_0_#0A090D] flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] text-ink-soft">
+        <span>Showing <strong class="text-ink">${startIdx}–${endIdx}</strong> of <strong class="text-ink">${totalItems}</strong> films</span>
+        <select data-page-size class="input-brutal py-1 px-2 text-[11px] w-auto">
+          ${sizeOpt(12, '12 / page')}
+          ${sizeOpt(24, '24 / page')}
+          ${sizeOpt(48, '48 / page')}
+          ${sizeOpt('all', 'Show All')}
+        </select>
+      </div>
+      ${pageBtnsHtml}
+    </div>
+  `;
+
+  container.querySelectorAll('[data-page-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      const target = Number(btn.dataset.pageNav);
+      if (target >= 1 && target <= totalPages && target !== safePage) {
+        onPageChange?.(target);
+      }
+    });
+  });
+
+  const sizeSel = container.querySelector('[data-page-size]');
+  if (sizeSel) {
+    sizeSel.addEventListener('change', () => {
+      const next = sizeSel.value === 'all' ? 'all' : Number(sizeSel.value);
+      onPageSizeChange?.(next);
+    });
+  }
+}

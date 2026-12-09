@@ -5,7 +5,7 @@ import { MovieService } from '../services/movie.service.js';
 import { calcOverallScore, getTierForScore, formatScore } from '../utils/scoring.js';
 import { renderTierList } from '../utils/tierlist.js';
 import { renderDynamicMatrix } from '../utils/matrix.js';
-import { renderNavbar, showToast, escapeHtml } from '../utils/ui.js';
+import { renderNavbar, renderPagination, showToast, escapeHtml } from '../utils/ui.js';
 
 let currentUser = null;
 let categories = [];
@@ -15,6 +15,8 @@ let activeSubtab = 'films'; // 'films' | 'tiers' | 'matrix'
 let searchQuery = '';
 let sortBy = 'score_desc';
 let statusFilter = 'completed';
+let currentPage = 1;
+let pageSize = 12;
 
 // DOM
 const quickCollectionLinks = document.getElementById('quickCollectionLinks');
@@ -39,6 +41,7 @@ const emptyEl = document.getElementById('colEmpty');
 const emptyText = document.getElementById('colEmptyText');
 const emptyCta = document.getElementById('colEmptyCta');
 const gridEl = document.getElementById('colGrid');
+const paginationEl = document.getElementById('colPagination');
 
 function applyCollectionTheme() {
   const cat = activeCategory;
@@ -155,6 +158,7 @@ function renderFilms() {
 
   if (filtered.length === 0) {
     gridEl.classList.add('hidden');
+    paginationEl.classList.add('hidden');
     emptyEl.classList.remove('hidden');
     emptyText.textContent = searchQuery
       ? `No films in ${cat.name} matched "${searchQuery}".`
@@ -165,7 +169,13 @@ function renderFilms() {
   emptyEl.classList.add('hidden');
   gridEl.classList.remove('hidden');
 
-  gridEl.innerHTML = filtered.map((r, idx) => {
+  const effectiveSize = pageSize === 'all' ? filtered.length : pageSize;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / effectiveSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * effectiveSize;
+  const paged = filtered.slice(start, start + effectiveSize);
+
+  gridEl.innerHTML = paged.map((r, idx) => {
     const m = r.movie || {};
     const tilt = idx % 2 === 0 ? '-0.6deg' : '0.6deg';
     const tier = getTierForScore(r.final_score);
@@ -234,6 +244,24 @@ function renderFilms() {
       </article>
     `;
   }).join('');
+
+  renderPagination(paginationEl, {
+    page: currentPage,
+    pageSize,
+    totalItems: filtered.length,
+    accent: cat.accent,
+    accentInk: cat.accentInk,
+    onPageChange: (nextPage) => {
+      currentPage = nextPage;
+      renderFilms();
+      panelFilms.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    onPageSizeChange: (nextSize) => {
+      pageSize = nextSize;
+      currentPage = 1;
+      renderFilms();
+    }
+  });
 }
 
 function renderCollectionTierList() {
@@ -265,16 +293,19 @@ subtabButtons.forEach((btn) => {
 
 searchInput.addEventListener('input', () => {
   searchQuery = searchInput.value.trim();
+  currentPage = 1;
   renderFilms();
 });
 
 sortSelect.addEventListener('change', () => {
   sortBy = sortSelect.value;
+  currentPage = 1;
   renderFilms();
 });
 
 statusSelect.addEventListener('change', () => {
   statusFilter = statusSelect.value;
+  currentPage = 1;
   renderFilms();
 });
 

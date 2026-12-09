@@ -1,27 +1,32 @@
-// KinoVibe V2 — Dynamic 2D Scatter Matrix Console (Obsidian Plate × Manga UI)
+// KinoVibe V2 — Compact Dynamic 2D Scatter Matrix Console (Obsidian Plate × Manga UI)
+// Sized to fit comfortably within one screen (~640px centered square board) with 0-10 & Focused 3-10 range.
 import { getTierForScore, formatScore } from './scoring.js';
 import { escapeHtml } from './ui.js';
 
-/**
- * Deterministic micro-offset so films sharing identical (x, y) scores
- * fan out in a tiny neat spiral instead of hiding directly behind one another.
- */
-function computeJitteredPositions(points) {
+function computeJitteredPositions(points, minBound, maxBound) {
+  const span = maxBound - minBound;
   const bucketMap = new Map();
   return points.map((pt) => {
-    const key = `${pt.x.toFixed(1)}_${pt.y.toFixed(1)}`;
+    const clampedX = Math.max(minBound, Math.min(maxBound, pt.x));
+    const clampedY = Math.max(minBound, Math.min(maxBound, pt.y));
+    const key = `${clampedX.toFixed(1)}_${clampedY.toFixed(1)}`;
     const idx = bucketMap.get(key) || 0;
     bucketMap.set(key, idx + 1);
 
+    const normX = (clampedX - minBound) / span;
+    const normY = (clampedY - minBound) / span;
+
     if (idx === 0) {
-      return { ...pt, plotX: pt.x, plotY: pt.y };
+      return { ...pt, normX, normY };
     }
 
-    const angle = idx * 2.399963; // golden angle radians
-    const radius = Math.min(0.42, 0.16 * Math.sqrt(idx));
-    const plotX = Math.max(0.15, Math.min(9.85, pt.x + Math.cos(angle) * radius));
-    const plotY = Math.max(0.15, Math.min(9.85, pt.y + Math.sin(angle) * radius));
-    return { ...pt, plotX, plotY };
+    const angle = idx * 2.399963; // golden angle
+    const radius = Math.min(0.045, 0.017 * Math.sqrt(idx));
+    return {
+      ...pt,
+      normX: Math.max(0.015, Math.min(0.985, normX + Math.cos(angle) * radius)),
+      normY: Math.max(0.015, Math.min(0.985, normY + Math.sin(angle) * radius))
+    };
   });
 }
 
@@ -32,11 +37,7 @@ function getMetricValue(review, axisKey) {
 }
 
 /**
- * Renders the Dynamic 2D Matrix Console into `container`.
- *
- * @param {HTMLElement} container
- * @param {Array} reviews - Completed reviews for the active collection
- * @param {object} category - Active category definition ({ slug, code, name, shortName, accent, accentInk, defaultX, defaultY, metrics })
+ * Renders the Compact Dynamic 2D Matrix Console into `container`.
  */
 export function renderDynamicMatrix(container, reviews = [], category) {
   if (!container || !category) return;
@@ -51,16 +52,17 @@ export function renderDynamicMatrix(container, reviews = [], category) {
 
   let xAxis = category.defaultX || category.metrics[0]?.key || 'story';
   let yAxis = category.defaultY || category.metrics[1]?.key || 'visual';
-  let nodeStyle = reviews.length > 35 ? 'dots' : 'posters'; // auto-pick clean dots for dense collections
+  let rangeMode = 'full'; // 'full' (0-10, mid 5.0) | 'focused' (3-10, mid 6.5)
+  let nodeStyle = reviews.length > 40 ? 'dots' : 'posters';
   let highlightQuery = '';
   let focusedNodeId = null;
 
-  // Expose state getter on container so Sub-Phase 2C PNG exporter can read active axes cleanly
   container._getMatrixState = () => ({
     xAxis,
     yAxis,
     xLabel: getAxisLabel(xAxis),
     yLabel: getAxisLabel(yAxis),
+    rangeMode,
     nodeStyle,
     highlightQuery
   });
@@ -93,6 +95,10 @@ export function renderDynamicMatrix(container, reviews = [], category) {
       return;
     }
 
+    const minBound = rangeMode === 'focused' ? 3 : 0;
+    const maxBound = 10;
+    const midVal = rangeMode === 'focused' ? 6.5 : 5.0;
+
     const xLabel = getAxisLabel(xAxis);
     const yLabel = getAxisLabel(yAxis);
     const q = highlightQuery.trim().toLowerCase();
@@ -116,14 +122,13 @@ export function renderDynamicMatrix(container, reviews = [], category) {
       };
     });
 
-    const points = computeJitteredPositions(rawPoints);
+    const points = computeJitteredPositions(rawPoints, minBound, maxBound);
 
-    // Quadrant counts
     const quadrants = { tr: 0, tl: 0, br: 0, bl: 0 };
     for (const p of points) {
-      if (p.x >= 5 && p.y >= 5) quadrants.tr++;
-      else if (p.x < 5 && p.y >= 5) quadrants.tl++;
-      else if (p.x >= 5 && p.y < 5) quadrants.br++;
+      if (p.x >= midVal && p.y >= midVal) quadrants.tr++;
+      else if (p.x < midVal && p.y >= midVal) quadrants.tl++;
+      else if (p.x >= midVal && p.y < midVal) quadrants.br++;
       else quadrants.bl++;
     }
 
@@ -134,55 +139,53 @@ export function renderDynamicMatrix(container, reviews = [], category) {
     `).join('');
 
     const nodesHtml = points.map((p) => {
-      // Map [0..10] -> [5%..95%] padding so edge nodes stay fully inside canvas
-      const leftPct = 5 + (p.plotX / 10) * 90;
-      const bottomPct = 5 + (p.plotY / 10) * 90;
+      const leftPct = 4 + p.normX * 92;
+      const bottomPct = 4 + p.normY * 92;
       const dimmed = q && !p.isMatch;
       const highlighted = q && p.isMatch;
       const zIdx = highlighted ? 25 : (dimmed ? 5 : 12);
 
       if (nodeStyle === 'posters') {
+        // Compact 28x42px poster pin (matching KinoVibe v1 matrix density)
         return `
           <a
             href="${escapeHtml(p.href)}"
             data-matrix-node="${escapeHtml(p.review.id)}"
-            class="group absolute -translate-x-1/2 translate-y-1/2 transition-all duration-150 hover:!z-40 hover:scale-125 focus:!z-40"
-            style="left:${leftPct.toFixed(2)}%; bottom:${bottomPct.toFixed(2)}%; z-index:${zIdx}; opacity:${dimmed ? '0.18' : '1'};"
+            class="group absolute -translate-x-1/2 translate-y-1/2 transition-all duration-150 hover:!z-40 hover:scale-150 focus:!z-40"
+            style="left:${leftPct.toFixed(2)}%; bottom:${bottomPct.toFixed(2)}%; z-index:${zIdx}; opacity:${dimmed ? '0.16' : '1'};"
             title="${escapeHtml(p.movie.title)} — ${escapeHtml(xLabel)}: ${p.x.toFixed(1)}, ${escapeHtml(yLabel)}: ${p.y.toFixed(1)}"
           >
             <div
-              class="w-9 h-12 sm:w-10 sm:h-14 bg-obsidian overflow-hidden border-2 shadow-[2px_2px_0_#0A090D]"
-              style="border-color:${highlighted ? '#D4A318' : p.tier.color}; ${highlighted ? 'box-shadow:0 0 0 2px #D4A318, 3px 3px 0 #0A090D;' : ''}"
+              class="w-[24px] h-[36px] sm:w-[30px] sm:h-[45px] bg-obsidian overflow-hidden border-[1.5px] shadow-[2px_2px_0_#0A090D]"
+              style="border-color:${highlighted ? '#D4A318' : p.tier.color}; ${highlighted ? 'box-shadow:0 0 0 2px #D4A318, 2px 2px 0 #0A090D;' : ''}"
             >
               ${p.movie.poster_url
                 ? `<img src="${escapeHtml(p.movie.poster_url)}" alt="${escapeHtml(p.movie.title)}" class="w-full h-full object-cover" loading="lazy" />`
-                : `<div class="w-full h-full flex items-center justify-center font-mono text-[7px] text-white/70 text-center p-0.5">${escapeHtml(p.movie.title.slice(0, 6))}</div>`
+                : `<div class="w-full h-full flex items-center justify-center font-mono text-[6px] text-white/70 text-center p-0.5">${escapeHtml(p.movie.title.slice(0, 4))}</div>`
               }
             </div>
           </a>
         `;
       }
 
-      // Clean Dots mode (scales effortlessly to 100+ films)
       return `
         <a
           href="${escapeHtml(p.href)}"
           data-matrix-node="${escapeHtml(p.review.id)}"
           class="group absolute -translate-x-1/2 translate-y-1/2 transition-all duration-150 hover:!z-40 hover:scale-150 focus:!z-40"
-          style="left:${leftPct.toFixed(2)}%; bottom:${bottomPct.toFixed(2)}%; z-index:${zIdx}; opacity:${dimmed ? '0.16' : '1'};"
+          style="left:${leftPct.toFixed(2)}%; bottom:${bottomPct.toFixed(2)}%; z-index:${zIdx}; opacity:${dimmed ? '0.15' : '1'};"
           title="${escapeHtml(p.movie.title)} — ${escapeHtml(xLabel)}: ${p.x.toFixed(1)}, ${escapeHtml(yLabel)}: ${p.y.toFixed(1)}"
         >
           <span
-            class="block rounded-full border-2 border-ink shadow-[2px_2px_0_#0A090D]"
-            style="width:${highlighted ? '18px' : '14px'}; height:${highlighted ? '18px' : '14px'}; background:${p.tier.color}; ${highlighted ? 'box-shadow:0 0 0 2px #FFFFFF, 0 0 12px #D4A318;' : ''}"
+            class="block rounded-full border-[1.5px] border-ink shadow-[1px_1px_0_#0A090D]"
+            style="width:${highlighted ? '15px' : '11px'}; height:${highlighted ? '15px' : '11px'}; background:${p.tier.color}; ${highlighted ? 'box-shadow:0 0 0 2px #FFFFFF, 0 0 10px #D4A318;' : ''}"
           ></span>
         </a>
       `;
     }).join('');
 
-    // Grid ticks (2, 4, 6, 8)
-    const gridLinesHtml = [2, 4, 6, 8].map((v) => {
-      const pos = 5 + (v / 10) * 90;
+    const gridLinesHtml = [0.25, 0.75].map((ratio) => {
+      const pos = 4 + ratio * 92;
       return `
         <div class="absolute top-0 bottom-0 border-l border-white/10 pointer-events-none" style="left:${pos}%;"></div>
         <div class="absolute left-0 right-0 border-t border-white/10 pointer-events-none" style="bottom:${pos}%;"></div>
@@ -197,38 +200,41 @@ export function renderDynamicMatrix(container, reviews = [], category) {
         <!-- Title Strip -->
         <div class="title-bar" style="background:${category.accent}; color:${category.accentInk}; border-bottom:2px solid #0A090D;">
           <span>${escapeHtml(category.name.toUpperCase())} // DYNAMIC 2D MATRIX</span>
-          <span>${points.length} FILMS · ${escapeHtml(xLabel.toUpperCase())} × ${escapeHtml(yLabel.toUpperCase())}</span>
+          <span>${points.length} FILMS · ${escapeHtml(xLabel.toUpperCase())} × ${escapeHtml(yLabel.toUpperCase())} (${minBound}–10)</span>
         </div>
 
-        <!-- Axis & View Controls -->
-        <div class="p-4 bg-[#12101A] border-b border-white/15 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-          <div class="lg:col-span-3">
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-white/60 mb-1">X-Axis (Horizontal →)</label>
-            <select data-matrix-x class="input-brutal w-full py-2 text-xs">
+        <!-- Compact Axis & View Controls -->
+        <div class="p-3 bg-[#12101A] border-b border-white/15 flex flex-wrap items-end gap-2.5">
+          <div class="w-36 sm:w-40">
+            <label class="block font-mono text-[9px] uppercase tracking-wider text-white/60 mb-1">X-Axis (→)</label>
+            <select data-matrix-x class="input-brutal w-full py-1.5 px-2 text-[11px]">
               ${axisSelectOptions(xAxis)}
             </select>
           </div>
-          <div class="lg:col-span-3">
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-white/60 mb-1">Y-Axis (Vertical ↑)</label>
-            <select data-matrix-y class="input-brutal w-full py-2 text-xs">
+          <div class="w-36 sm:w-40">
+            <label class="block font-mono text-[9px] uppercase tracking-wider text-white/60 mb-1">Y-Axis (↑)</label>
+            <select data-matrix-y class="input-brutal w-full py-1.5 px-2 text-[11px]">
               ${axisSelectOptions(yAxis)}
             </select>
           </div>
-          <div class="lg:col-span-3">
-            <label class="block font-mono text-[10px] uppercase tracking-wider text-white/60 mb-1">Highlight Film / Tag</label>
+          <div class="flex-1 min-w-[150px]">
+            <label class="block font-mono text-[9px] uppercase tracking-wider text-white/60 mb-1">Highlight Film / Tag</label>
             <input
               type="text"
               data-matrix-search
               value="${escapeHtml(highlightQuery)}"
               placeholder="e.g. Spider, Marvel..."
-              class="input-brutal w-full py-2 text-xs"
+              class="input-brutal w-full py-1.5 px-2.5 text-[11px]"
             />
           </div>
-          <div class="lg:col-span-3 flex flex-wrap items-center gap-2 justify-start lg:justify-end">
-            <button type="button" data-matrix-swap class="btn-brutal py-2 px-2.5 text-[10px]" title="Swap X and Y axes">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-matrix-swap class="btn-brutal py-1.5 px-2.5 text-[10px]" title="Swap X and Y axes">
               ⇄ Swap
             </button>
-            <button type="button" data-matrix-mode class="btn-brutal py-2 px-2.5 text-[10px]" style="--lens-accent:${category.accent}; --lens-ink:${category.accentInk}; background:${category.accent}; color:${category.accentInk};">
+            <button type="button" data-matrix-range class="btn-brutal py-1.5 px-2.5 text-[10px]" title="Toggle 0–10 full scale vs 3–10 focused scale">
+              ${rangeMode === 'focused' ? '3–10 Zoom' : '0–10 Full'}
+            </button>
+            <button type="button" data-matrix-mode class="btn-brutal py-1.5 px-2.5 text-[10px]" style="--lens-accent:${category.accent}; --lens-ink:${category.accentInk}; background:${category.accent}; color:${category.accentInk};">
               ${nodeStyle === 'posters' ? '● Dots' : '▤ Posters'}
             </button>
             <!-- Reserved Export Slot for Sub-Phase 2C -->
@@ -237,65 +243,80 @@ export function renderDynamicMatrix(container, reviews = [], category) {
         </div>
 
         <!-- Live Telemetry Inspector Strip -->
-        <div id="matrixTelemetryBar" class="px-4 py-3 bg-[#09080E] border-b border-white/15 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+        <div id="matrixTelemetryBar" class="px-4 py-2 bg-[#09080E] border-b border-white/15 flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
           ${renderTelemetryInner(activePoint, xLabel, yLabel, category)}
         </div>
 
-        <!-- 2D Scatter Canvas -->
-        <div class="p-4 sm:p-6 bg-obsidian">
-          <div class="relative w-full aspect-[4/3] sm:aspect-[16/10] bg-[#0D0B14] border-2 border-white/25 overflow-hidden select-none">
+        <!-- Centered Compact Square 2D Board + Side Quadrant Stats on Desktop -->
+        <div class="p-4 sm:p-5 bg-obsidian grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
 
-            <!-- Subtle Grid & Center Crosshair (5.0, 5.0) -->
-            ${gridLinesHtml}
-            <div class="absolute top-0 bottom-0 left-1/2 border-l-2 border-dashed border-white/30 pointer-events-none"></div>
-            <div class="absolute left-0 right-0 top-1/2 border-t-2 border-dashed border-white/30 pointer-events-none"></div>
+          <!-- Compact Square Coordinate Plane (~580-620px max height so it fits 1 viewport!) -->
+          <div class="lg:col-span-9 flex justify-center">
+            <div class="relative w-full max-w-[600px] aspect-square bg-[#0D0B14] border-2 border-white/25 overflow-hidden select-none">
 
-            <!-- Quadrant Watermarks -->
-            <div class="absolute top-3 right-3 px-2 py-1 bg-gold/15 border border-gold/40 font-mono text-[9px] sm:text-[10px] font-bold uppercase text-gold pointer-events-none">
-              ★ PEAK · HIGH ${escapeHtml(xLabel)} &amp; ${escapeHtml(yLabel)}
-            </div>
-            <div class="absolute top-3 left-3 px-2 py-1 bg-white/5 border border-white/15 font-mono text-[9px] sm:text-[10px] font-bold uppercase text-white/65 pointer-events-none">
-              HIGH ${escapeHtml(yLabel)} · LOW ${escapeHtml(xLabel)}
-            </div>
-            <div class="absolute bottom-3 right-3 px-2 py-1 bg-white/5 border border-white/15 font-mono text-[9px] sm:text-[10px] font-bold uppercase text-white/65 pointer-events-none">
-              HIGH ${escapeHtml(xLabel)} · LOW ${escapeHtml(yLabel)}
-            </div>
-            <div class="absolute bottom-3 left-3 px-2 py-1 bg-crimson/15 border border-crimson/40 font-mono text-[9px] sm:text-[10px] font-bold uppercase text-crimson pointer-events-none">
-              SKIP ZONE
-            </div>
+              ${gridLinesHtml}
+              <div class="absolute top-0 bottom-0 left-1/2 border-l border-dashed border-white/30 pointer-events-none"></div>
+              <div class="absolute left-0 right-0 top-1/2 border-t border-dashed border-white/30 pointer-events-none"></div>
 
-            <!-- Axis Edge Captions -->
-            <div class="absolute bottom-1 left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-widest uppercase text-white/55 pointer-events-none">
-              ← ${escapeHtml(xLabel)} (0–10) →
-            </div>
-            <div class="absolute left-1 top-1/2 -translate-y-1/2 -rotate-90 origin-center font-mono text-[9px] tracking-widest uppercase text-white/55 pointer-events-none whitespace-nowrap">
-              ← ${escapeHtml(yLabel)} (0–10) →
-            </div>
+              <!-- Center Tick Pill -->
+              <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-1 py-0.5 bg-obsidian/90 border border-white/20 font-mono text-[8px] text-white/60 pointer-events-none">
+                ${midVal.toFixed(1)}
+              </div>
 
-            <!-- Plotted Movie Nodes -->
-            ${nodesHtml}
+              <!-- Compact Quadrant Watermarks -->
+              <div class="absolute top-2 right-2 px-1.5 py-0.5 bg-gold/15 border border-gold/40 font-mono text-[9px] font-bold uppercase text-gold pointer-events-none">
+                ★ PEAK (${quadrants.tr})
+              </div>
+              <div class="absolute top-2 left-2 px-1.5 py-0.5 bg-white/5 border border-white/15 font-mono text-[9px] font-bold uppercase text-white/65 pointer-events-none">
+                HIGH ${escapeHtml(yLabel)} (${quadrants.tl})
+              </div>
+              <div class="absolute bottom-2 right-2 px-1.5 py-0.5 bg-white/5 border border-white/15 font-mono text-[9px] font-bold uppercase text-white/65 pointer-events-none">
+                HIGH ${escapeHtml(xLabel)} (${quadrants.br})
+              </div>
+              <div class="absolute bottom-2 left-2 px-1.5 py-0.5 bg-crimson/15 border border-crimson/40 font-mono text-[9px] font-bold uppercase text-crimson pointer-events-none">
+                SKIP (${quadrants.bl})
+              </div>
 
+              <!-- Axis Edge Captions -->
+              <div class="absolute bottom-0.5 left-1/2 -translate-x-1/2 font-mono text-[8px] tracking-widest uppercase text-white/55 pointer-events-none">
+                ← ${escapeHtml(xLabel)} (${minBound}–10) →
+              </div>
+              <div class="absolute left-0.5 top-1/2 -translate-y-1/2 -rotate-90 origin-center font-mono text-[8px] tracking-widest uppercase text-white/55 pointer-events-none whitespace-nowrap">
+                ← ${escapeHtml(yLabel)} (${minBound}–10) →
+              </div>
+
+              <!-- Plotted Movie Nodes -->
+              ${nodesHtml}
+
+            </div>
           </div>
 
-          <!-- Legend & Quadrant Summary Strip -->
-          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-[10px]">
-            <div class="p-2.5 bg-[#12101A] border border-white/15 flex items-center justify-between">
-              <span class="text-gold uppercase">Peak (≥5, ≥5)</span>
-              <strong class="text-white text-xs">${quadrants.tr}</strong>
+          <!-- Side Compact Quadrant Breakdown & Legend -->
+          <div class="lg:col-span-3 space-y-2.5 font-mono text-[10px]">
+            <div class="text-[9px] uppercase tracking-widest text-white/50 pb-1 border-b border-white/15">
+              QUADRANT SUMMARY (MID ${midVal.toFixed(1)})
+            </div>
+            <div class="p-2.5 bg-[#12101A] border border-gold/40 flex items-center justify-between">
+              <span class="text-gold uppercase">★ Peak (≥${midVal.toFixed(1)})</span>
+              <strong class="text-white text-sm">${quadrants.tr}</strong>
             </div>
             <div class="p-2.5 bg-[#12101A] border border-white/15 flex items-center justify-between">
-              <span class="text-white/70 uppercase">High ${escapeHtml(yLabel)}</span>
-              <strong class="text-white text-xs">${quadrants.tl}</strong>
+              <span class="text-white/75 uppercase">High ${escapeHtml(yLabel)}</span>
+              <strong class="text-white text-sm">${quadrants.tl}</strong>
             </div>
             <div class="p-2.5 bg-[#12101A] border border-white/15 flex items-center justify-between">
-              <span class="text-white/70 uppercase">High ${escapeHtml(xLabel)}</span>
-              <strong class="text-white text-xs">${quadrants.br}</strong>
+              <span class="text-white/75 uppercase">High ${escapeHtml(xLabel)}</span>
+              <strong class="text-white text-sm">${quadrants.br}</strong>
             </div>
-            <div class="p-2.5 bg-[#12101A] border border-white/15 flex items-center justify-between">
-              <span class="text-crimson uppercase">Skip (&lt;5, &lt;5)</span>
-              <strong class="text-white text-xs">${quadrants.bl}</strong>
+            <div class="p-2.5 bg-[#12101A] border border-crimson/40 flex items-center justify-between">
+              <span class="text-crimson uppercase">Skip Zone</span>
+              <strong class="text-white text-sm">${quadrants.bl}</strong>
+            </div>
+            <div class="pt-2 text-[9px] text-white/50 leading-relaxed">
+              Tip: Use <strong>3–10 Zoom</strong> to spread out high-rated clusters, or type a tag/title to highlight specific franchises.
             </div>
           </div>
+
         </div>
       </div>
     `;
@@ -304,6 +325,7 @@ export function renderDynamicMatrix(container, reviews = [], category) {
     const xSel = container.querySelector('[data-matrix-x]');
     const ySel = container.querySelector('[data-matrix-y]');
     const swapBtn = container.querySelector('[data-matrix-swap]');
+    const rangeBtn = container.querySelector('[data-matrix-range]');
     const modeBtn = container.querySelector('[data-matrix-mode]');
     const searchInp = container.querySelector('[data-matrix-search]');
     const telemetryBar = container.querySelector('#matrixTelemetryBar');
@@ -325,6 +347,11 @@ export function renderDynamicMatrix(container, reviews = [], category) {
       draw();
     });
 
+    rangeBtn.addEventListener('click', () => {
+      rangeMode = rangeMode === 'full' ? 'focused' : 'full';
+      draw();
+    });
+
     modeBtn.addEventListener('click', () => {
       nodeStyle = nodeStyle === 'posters' ? 'dots' : 'posters';
       draw();
@@ -341,7 +368,6 @@ export function renderDynamicMatrix(container, reviews = [], category) {
       }
     });
 
-    // Live hover telemetry inspector (no full redraw needed!)
     const pointById = new Map(points.map((p) => [p.review.id, p]));
     container.querySelectorAll('[data-matrix-node]').forEach((nodeEl) => {
       const showNode = () => {
@@ -361,28 +387,28 @@ export function renderDynamicMatrix(container, reviews = [], category) {
 
 function renderTelemetryInner(pt, xLabel, yLabel, category) {
   if (!pt) {
-    return `<span class="text-white/50">Hover any film node to inspect its coordinates · Click to open full Dossier</span>`;
+    return `<span class="text-white/50">Hover any film node to inspect coordinates · Click to open full Dossier</span>`;
   }
   return `
-    <div class="flex items-center gap-3 min-w-0">
-      <span class="px-2 py-0.5 font-display text-sm border border-ink" style="background:${pt.tier.color}; color:${pt.tier.ink};">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="px-1.5 py-0.5 font-display text-sm border border-ink leading-none" style="background:${pt.tier.color}; color:${pt.tier.ink};">
         ${pt.tier.label}
       </span>
       <div class="truncate">
-        <a href="${escapeHtml(pt.href)}" class="font-display text-lg uppercase text-white hover:text-gold transition-colors">
+        <a href="${escapeHtml(pt.href)}" class="font-display text-base uppercase text-white hover:text-gold transition-colors">
           ${escapeHtml(pt.movie.title)}
         </a>
-        <span class="text-white/50 ml-1.5">${pt.movie.year || ''}</span>
+        <span class="text-white/50 text-[10px] ml-1">${pt.movie.year || ''}</span>
       </div>
     </div>
-    <div class="flex flex-wrap items-center gap-3 text-[11px]">
-      <span class="px-2 py-0.5 bg-white/10 border border-white/20">
+    <div class="flex flex-wrap items-center gap-2 text-[10px]">
+      <span class="px-1.5 py-0.5 bg-white/10 border border-white/20">
         ${escapeHtml(xLabel.toUpperCase())}: <strong class="text-white">${pt.x.toFixed(1)}</strong>
       </span>
-      <span class="px-2 py-0.5 bg-white/10 border border-white/20">
+      <span class="px-1.5 py-0.5 bg-white/10 border border-white/20">
         ${escapeHtml(yLabel.toUpperCase())}: <strong class="text-white">${pt.y.toFixed(1)}</strong>
       </span>
-      <span class="px-2 py-0.5 border border-ink font-bold" style="background:${category.accent}; color:${category.accentInk};">
+      <span class="px-1.5 py-0.5 border border-ink font-bold" style="background:${category.accent}; color:${category.accentInk};">
         FINAL ${formatScore(pt.review.final_score)}
       </span>
     </div>

@@ -4,7 +4,7 @@ import { CategoryService } from '../services/category.service.js';
 import { MovieService } from '../services/movie.service.js';
 import { calcOverallScore, getTierForScore, formatScore } from '../utils/scoring.js';
 import { renderTierList } from '../utils/tierlist.js';
-import { renderNavbar, showToast, escapeHtml } from '../utils/ui.js';
+import { renderNavbar, renderPagination, showToast, escapeHtml } from '../utils/ui.js';
 
 let currentUser = null;
 let categories = [];
@@ -13,6 +13,8 @@ let searchQuery = '';
 let sortBy = 'score_desc';
 let statusFilter = 'completed';
 let overallViewMode = 'grid'; // 'grid' | 'tiers'
+let currentPage = 1;
+let pageSize = 12;
 
 const hubStatsPill = document.getElementById('hubStatsPill');
 const collectionsLoading = document.getElementById('collectionsLoading');
@@ -25,6 +27,7 @@ const overallViewTierBtn = document.getElementById('overallViewTierBtn');
 const overallEmpty = document.getElementById('overallEmpty');
 const overallEmptyText = document.getElementById('overallEmptyText');
 const overallGrid = document.getElementById('overallGrid');
+const overallPagination = document.getElementById('overallPagination');
 const overallTierListRoot = document.getElementById('overallTierListRoot');
 
 function getCategory(slug) {
@@ -160,6 +163,7 @@ function renderOverallSection() {
 
   if (overallViewMode === 'tiers') {
     overallGrid.classList.add('hidden');
+    overallPagination.classList.add('hidden');
     overallEmpty.classList.add('hidden');
     overallTierListRoot.classList.remove('hidden');
 
@@ -190,6 +194,7 @@ function renderOverallSection() {
 
   if (movies.length === 0) {
     overallGrid.classList.add('hidden');
+    overallPagination.classList.add('hidden');
     overallEmpty.classList.remove('hidden');
     overallEmptyText.textContent = searchQuery
       ? `No films matched "${searchQuery}".`
@@ -200,7 +205,13 @@ function renderOverallSection() {
   overallEmpty.classList.add('hidden');
   overallGrid.classList.remove('hidden');
 
-  overallGrid.innerHTML = movies.map((item, idx) => {
+  const effectiveSize = pageSize === 'all' ? movies.length : pageSize;
+  const totalPages = Math.max(1, Math.ceil(movies.length / effectiveSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * effectiveSize;
+  const pagedMovies = movies.slice(start, start + effectiveSize);
+
+  overallGrid.innerHTML = pagedMovies.map((item, idx) => {
     const m = item.movie;
     const tilt = idx % 2 === 0 ? '-0.6deg' : '0.6deg';
     const tier = getTierForScore(item.overallScore);
@@ -255,20 +266,41 @@ function renderOverallSection() {
       </article>
     `;
   }).join('');
+
+  renderPagination(overallPagination, {
+    page: currentPage,
+    pageSize,
+    totalItems: movies.length,
+    accent: '#D4A318',
+    accentInk: '#0A090D',
+    onPageChange: (nextPage) => {
+      currentPage = nextPage;
+      renderOverallSection();
+      overallGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    onPageSizeChange: (nextSize) => {
+      pageSize = nextSize;
+      currentPage = 1;
+      renderOverallSection();
+    }
+  });
 }
 
 overallSearchInput.addEventListener('input', () => {
   searchQuery = overallSearchInput.value.trim();
+  currentPage = 1;
   renderOverallSection();
 });
 
 overallSortSelect.addEventListener('change', () => {
   sortBy = overallSortSelect.value;
+  currentPage = 1;
   renderOverallSection();
 });
 
 overallStatusFilter.addEventListener('change', () => {
   statusFilter = overallStatusFilter.value;
+  currentPage = 1;
   renderOverallSection();
 });
 
