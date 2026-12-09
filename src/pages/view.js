@@ -2,10 +2,13 @@ import '../styles/main.css';
 import { AuthService } from '../services/auth.service.js';
 import { CategoryService } from '../services/category.service.js';
 import { MovieService } from '../services/movie.service.js';
+import { CommunityService } from '../services/community.service.js';
 import { getTierForScore, formatScore } from '../utils/scoring.js';
 import { renderNavbar, showToast, escapeHtml } from '../utils/ui.js';
 
 let currentUser = null;
+let targetAuthor = null;
+let isViewingOwnDossier = true;
 let categories = [];
 let dossier = null;
 let activeCategorySlug = null;
@@ -52,7 +55,10 @@ function renderHero() {
     backdropEl.style.backgroundImage = `url('${movie.backdrop_url}')`;
   }
 
-  tmdbTagEl.textContent = movie.tmdb_id ? `TMDB #${movie.tmdb_id}` : 'MANUAL ENTRY';
+  tmdbTagEl.textContent = [
+    targetAuthor ? `REVIEWED BY ${(targetAuthor.display_name || targetAuthor.username || 'CINEPHILE').toUpperCase()}` : null,
+    movie.tmdb_id ? `TMDB #${movie.tmdb_id}` : 'MANUAL ENTRY'
+  ].filter(Boolean).join(' · ');
 
   if (movie.poster_url) {
     posterEl.src = movie.poster_url;
@@ -86,7 +92,7 @@ function renderHero() {
   const existingSlugs = new Set(reviews.map((r) => r.category_slug));
   const remainingCats = categories.filter((c) => !existingSlugs.has(c.slug));
 
-  if (remainingCats.length === 0) {
+  if (!isViewingOwnDossier || remainingCats.length === 0) {
     addAnotherLensBtn.classList.add('hidden');
     quickCollectionPicker.classList.add('hidden');
   } else {
@@ -287,11 +293,12 @@ function renderActiveLensPanel() {
 }
 
 async function init() {
-  await renderNavbar({ active: 'library' });
-
   const params = new URLSearchParams(window.location.search);
   const movieId = params.get('id');
   const requestedLens = params.get('lens');
+  const requestedUserId = params.get('u');
+
+  await renderNavbar({ active: requestedUserId ? 'community' : 'library' });
 
   if (!movieId) {
     showError('Missing ?id parameter in URL.');
@@ -301,11 +308,20 @@ async function init() {
   try {
     currentUser = await AuthService.getCurrentUser().catch(() => null);
     categories = await CategoryService.getAll();
-    dossier = await MovieService.getMovieDossier(movieId, currentUser?.id || null);
+
+    const targetUserId = requestedUserId || currentUser?.id || null;
+    isViewingOwnDossier = Boolean(currentUser && (!requestedUserId || requestedUserId === currentUser.id));
+
+    dossier = await MovieService.getMovieDossier(movieId, targetUserId);
 
     if (!dossier.reviews || dossier.reviews.length === 0) {
       showError('No reviews found for this film.');
       return;
+    }
+
+    const authorId = dossier.reviews[0]?.user_id;
+    if (authorId) {
+      targetAuthor = await CommunityService.getProfileById(authorId).catch(() => null);
     }
 
     activeCategorySlug = (requestedLens && dossier.reviews.some((r) => r.category_slug === requestedLens))

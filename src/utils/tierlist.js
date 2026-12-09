@@ -1,6 +1,7 @@
 // KinoVibe V2 — Compact Neobrutalist Auto Tier List (S–F) Renderer
 // Sized for high visibility (64px tier plates, 68×102px full-bleed poster tiles) inspired by KinoVibe v1.
 import { TIERS, getTierForScore, formatScore } from './scoring.js';
+import { openExportModal } from './export-image.js';
 import { escapeHtml } from './ui.js';
 
 /**
@@ -164,8 +165,16 @@ export function renderTierList(container, items = [], options = {}) {
               <span>TITLE CHIPS MODE</span>
             </label>
           </div>
-          <!-- Reserved Export Slot for Sub-Phase 2C -->
-          <div class="flex items-center gap-2" data-tier-export-slot></div>
+          <div class="flex items-center gap-2" data-tier-export-slot>
+            <button
+              type="button"
+              data-tier-export-btn
+              class="btn-brutal py-1 px-3 text-[10px]"
+              style="--lens-accent:${accent}; --lens-ink:${accentInk}; background:${accent}; color:${accentInk};"
+            >
+              📸 Export PNG
+            </button>
+          </div>
         </div>
 
         <!-- Tier Rows -->
@@ -187,6 +196,22 @@ export function renderTierList(container, items = [], options = {}) {
       compactCb.addEventListener('change', () => {
         compactMode = compactCb.checked;
         draw();
+      });
+    }
+
+    const exportBtn = container.querySelector('[data-tier-export-btn]');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        openExportModal({
+          type: 'tierlist',
+          title,
+          subtitle,
+          accent,
+          accentInk,
+          items,
+          hideEmpty,
+          filenameSlug: `${title}-tierlist`
+        });
       });
     }
   };

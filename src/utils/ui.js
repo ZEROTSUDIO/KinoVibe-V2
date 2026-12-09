@@ -125,6 +125,7 @@ export async function renderNavbar({ active = '' } = {}) {
         <nav class="flex items-center gap-1.5 font-mono text-xs font-bold uppercase">
           ${navLink('/', 'Home', 'home')}
           ${navLink('/library.html', 'Collections', 'library')}
+          ${navLink('/community.html', 'Community', 'community')}
         </nav>
 
         <div class="flex items-center gap-2">

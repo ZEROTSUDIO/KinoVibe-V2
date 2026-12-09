@@ -1,6 +1,7 @@
 // KinoVibe V2 — Compact Dynamic 2D Scatter Matrix Console (Obsidian Plate × Manga UI)
 // Sized to fit comfortably within one screen (~640px centered square board) with 0-10 & Focused 3-10 range.
 import { getTierForScore, formatScore } from './scoring.js';
+import { openExportModal } from './export-image.js';
 import { escapeHtml } from './ui.js';
 
 function computeJitteredPositions(points, minBound, maxBound) {
@@ -237,8 +238,16 @@ export function renderDynamicMatrix(container, reviews = [], category) {
             <button type="button" data-matrix-mode class="btn-brutal py-1.5 px-2.5 text-[10px]" style="--lens-accent:${category.accent}; --lens-ink:${category.accentInk}; background:${category.accent}; color:${category.accentInk};">
               ${nodeStyle === 'posters' ? '● Dots' : '▤ Posters'}
             </button>
-            <!-- Reserved Export Slot for Sub-Phase 2C -->
-            <div data-matrix-export-slot class="inline-flex"></div>
+            <div data-matrix-export-slot class="inline-flex">
+              <button
+                type="button"
+                data-matrix-export-btn
+                class="btn-brutal py-1.5 px-2.5 text-[10px]"
+                title="Export 2D Matrix as shareable PNG poster"
+              >
+                📸 Export PNG
+              </button>
+            </div>
           </div>
         </div>
 
@@ -356,6 +365,26 @@ export function renderDynamicMatrix(container, reviews = [], category) {
       nodeStyle = nodeStyle === 'posters' ? 'dots' : 'posters';
       draw();
     });
+
+    const exportBtn = container.querySelector('[data-matrix-export-btn]');
+    if (exportBtn) {
+      exportBtn.addEventListener('click', () => {
+        openExportModal({
+          type: 'matrix',
+          title: `${category.name} 2D Matrix`,
+          subtitle: `COLLECTION ${category.code} // ${xLabel} VS ${yLabel}`,
+          accent: category.accent,
+          accentInk: category.accentInk,
+          points,
+          xLabel,
+          yLabel,
+          minBound,
+          midVal,
+          nodeStyle,
+          filenameSlug: `kinovibe-${category.slug}-matrix-${xAxis}-vs-${yAxis}`
+        });
+      });
+    }
 
     searchInp.addEventListener('input', () => {
       highlightQuery = searchInp.value;

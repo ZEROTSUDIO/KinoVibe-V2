@@ -55,24 +55,25 @@
 
 ---
 
-### 🔵 Phase 2 — Tier List, Dynamic 2D Matrix & PNG Export *(In Progress)*
+### 🔵 Phase 2 — Tier List, Dynamic 2D Matrix & PNG Export *(Completed)*
 - [x] **Sub-Phase 2A — Auto Tier List (S–F)**
-  - [x] Build reusable Neobrutalist Tier List renderer (`src/utils/tierlist.js`) with S–F rows, poster cards, score badges, and click-to-dossier links
+  - [x] Build reusable Neobrutalist Tier List renderer (`src/utils/tierlist.js`) with compact 68×102px full-bleed poster tiles, 68px tier plates, score badges, and click-to-dossier links
   - [x] Activate **02 · Tier List (S–F)** sub-tab inside `collection.html?cat=<slug>&tab=tiers` (ranked by collection `final_score`)
   - [x] Add **Overall Tier List** switcher inside `library.html` (All Films Grid ↔ Overall Tier List ranked by `overall_score`)
 - [x] **Sub-Phase 2B — Dynamic 2D Matrix Console**
-  - [x] Build interactive 2D Scatter Matrix renderer (`src/utils/matrix.js`) inside an Obsidian Plate console with quadrant labels, hover tooltips, and click-to-dossier nodes
+  - [x] Build compact interactive 2D Scatter Matrix renderer (`src/utils/matrix.js`) inside an Obsidian Plate console with quadrant labels, `0–10` vs `3–10 Zoom` toggle, highlight filter, hover telemetry, and click-to-dossier nodes
   - [x] Activate **03 · 2D Matrix** sub-tab inside `collection.html?cat=<slug>&tab=matrix`
-  - [x] Auto-load each collection's default X vs Y axes (e.g. Horror: `Story` vs `Scary`) + dropdowns to swap X & Y freely across all 4 collection metrics (plus `Final Score` option)
-- [ ] **Sub-Phase 2C — Shareable Neobrutalist PNG Poster Export**
-  - [ ] Build HTML5 Canvas exporter (`src/utils/export-image.js`) supporting **1:1 Square**, **9:16 Story**, and **16:9 Wide** formats
-  - [ ] Wire **Export PNG** & **Copy Image** buttons into both **Tier List** (collection & overall) and **2D Matrix** views
+  - [x] Auto-load each collection's default X vs Y axes + dropdowns to swap X & Y freely across all 4 collection metrics (plus `Final Score` & `Base Score`)
+  - [x] Add Neobrutalist pagination (`12 / 24 / 48 / Show All`) to film grids in `collection.html` & `library.html`
+- [x] **Sub-Phase 2C — Shareable Neobrutalist PNG Poster Export**
+  - [x] Build HTML5 Canvas exporter (`src/utils/export-image.js`) supporting **1:1 Square**, **9:16 Story**, and **16:9 Wide** formats with live preview modal
+  - [x] Wire **Export PNG** (Download + Copy Image) buttons into both **Tier List** (collection & overall) and **2D Matrix** views
 
 ---
 
-### 🟣 Phase 3 — Community Feed & Cinephile Profile
-- [ ] **Sub-Phase 3A — Community Feed (`community.html`)**
-  - [ ] Public reviews feed filterable by Collection (`Blockbuster`, `Horror`, `Comedy`, `Animation`, `Drama`), S-Tier showcase, and search
+### 🟣 Phase 3 — Community Feed & Cinephile Profile *(In Progress)*
+- [x] **Sub-Phase 3A — Community Feed (`community.html`)**
+  - [x] Public reviews feed filterable by Collection (`Blockbuster`, `Horror`, `Comedy`, `Animation`, `Drama`), `Recent / S-Tier / Top Rated` modes, top tags, search, pagination, and reviewer attribution in `view.html`
 - [ ] **Sub-Phase 3B — Cinephile Profile (`profile.html`)**
   - [ ] Public profile (`?u=@username`), stats per collection, avatar presets, favorite collection highlight, and social links
 
