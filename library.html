@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -18,17 +18,17 @@
     <section>
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
         <div class="title-bar-stacked" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF;">
-          <span class="title-bar-tag">COLLECTIONS HUB // PILIH RUANG KATEGORI</span>
-          <h1 class="title-bar-main">KOLEKSI FILM</h1>
+          <span class="title-bar-tag">COLLECTIONS HUB // CHOOSE A CATEGORY ROOM</span>
+          <h1 class="title-bar-main">FILM COLLECTIONS</h1>
         </div>
         <div id="hubStatsPill" class="status-pill text-[11px] self-start md:self-auto">
           <span class="status-dot"></span>
-          <span>MEMUAT KOLEKSI...</span>
+          <span>LOADING COLLECTIONS...</span>
         </div>
       </div>
 
       <p class="font-body text-sm text-ink-soft max-w-2xl mb-6">
-        Pilih salah satu koleksi kategori di bawah untuk melihat daftar film, <strong>Tier List</strong>, <strong>2D Matrix</strong>, dan menambahkan review baru khusus metrik kategori tersebut.
+        Open any category collection below to browse films, <strong>Tier Lists</strong>, <strong>2D Matrices</strong>, and log new reviews using that collection's tailored metrics.
       </p>
 
       <div id="collectionsLoading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -45,11 +45,26 @@
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
           <span class="badge-gold mb-2">GLOBAL OVERVIEW // OVERALL SCORE</span>
-          <h2 class="font-display text-4xl uppercase leading-none">SEMUA FILM (OVERALL)</h2>
+          <h2 class="font-display text-4xl uppercase leading-none">ALL FILMS (OVERALL)</h2>
         </div>
-        <p class="font-mono text-[11px] text-ink-soft">
-          Film yang masuk lebih dari 1 koleksi otomatis dihitung rata-rata skornya di sini.
-        </p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="overallViewGridBtn"
+            class="lens-tab is-active"
+            style="--lens-accent:#0A0812; --lens-ink:#FFFFFF;"
+          >
+            GRID VIEW
+          </button>
+          <button
+            type="button"
+            id="overallViewTierBtn"
+            class="lens-tab"
+            style="--lens-accent:#D4A318; --lens-ink:#0A090D;"
+          >
+            OVERALL TIER LIST (S–F)
+          </button>
+        </div>
       </div>
 
       <!-- Search & Sort Toolbar -->
@@ -59,23 +74,23 @@
             id="overallSearchInput"
             type="text"
             class="input-brutal w-full"
-            placeholder="Cari judul film atau tag di semua koleksi..."
+            placeholder="Search film titles or tags across all collections..."
             autocomplete="off"
           />
         </div>
         <div class="md:col-span-3">
           <select id="overallSortSelect" class="input-brutal w-full">
-            <option value="score_desc">Sort: Overall Tertinggi</option>
-            <option value="score_asc">Sort: Overall Terendah</option>
-            <option value="recent">Sort: Terbaru Direview</option>
-            <option value="year_desc">Sort: Tahun Rilis Terbaru</option>
-            <option value="title_asc">Sort: Judul A–Z</option>
+            <option value="score_desc">Sort: Highest Overall</option>
+            <option value="score_asc">Sort: Lowest Overall</option>
+            <option value="recent">Sort: Recently Reviewed</option>
+            <option value="year_desc">Sort: Newest Release</option>
+            <option value="title_asc">Sort: Title A–Z</option>
           </select>
         </div>
         <div class="md:col-span-3">
           <select id="overallStatusFilter" class="input-brutal w-full">
             <option value="completed">Status: Completed</option>
-            <option value="all">Status: Semua</option>
+            <option value="all">Status: All</option>
             <option value="watchlist">Status: Watchlist</option>
             <option value="dropped">Status: Dropped</option>
           </select>
@@ -84,14 +99,17 @@
 
       <!-- Empty State -->
       <div id="overallEmpty" class="hidden panel-offset p-10 text-center space-y-3">
-        <div class="font-display text-3xl uppercase">BELUM ADA FILM DI KOLEKSIMU</div>
+        <div class="font-display text-3xl uppercase">NO FILMS IN YOUR CATALOG YET</div>
         <p id="overallEmptyText" class="font-body text-sm text-ink-soft max-w-md mx-auto">
-          Pilih salah satu Koleksi Kategori di atas untuk mulai menambahkan film pertamamu!
+          Choose a Category Collection above to log your first film review!
         </p>
       </div>
 
       <!-- Overall Movies Grid -->
       <div id="overallGrid" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Overall Tier List Container -->
+      <div id="overallTierListRoot" class="hidden"></div>
     </section>
 
   </main>

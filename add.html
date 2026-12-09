@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tambah Film ke Koleksi — KinoVibe</title>
+  <title>Add Film to Collection — KinoVibe</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
@@ -17,11 +17,11 @@
     <!-- FALLBACK SCREEN: IF OPENED WITHOUT ?category= OR ?edit= -->
     <section id="chooseCollectionScreen" class="hidden space-y-6">
       <div class="title-bar-stacked" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF;">
-        <span class="title-bar-tag">STEP 0 // PILIH KOLEKSI TUJUAN</span>
-        <h1 class="title-bar-main">MAU MASUK KE KOLEKSI MANA?</h1>
+        <span class="title-bar-tag">STEP 0 // CHOOSE DESTINATION COLLECTION</span>
+        <h1 class="title-bar-main">WHICH COLLECTION?</h1>
       </div>
       <p class="font-body text-sm text-ink-soft max-w-xl">
-        Di KinoVibe V2, review selalu dimulai dari ruang koleksinya. Pilih koleksi kategori terlebih dahulu untuk membuka form dengan metrik yang sesuai:
+        In KinoVibe V2, every review starts from its collection. Pick a category collection first to open the form with its tailored metrics:
       </p>
       <div id="chooseCollectionGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
@@ -32,10 +32,10 @@
       <!-- Page Header -->
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
         <div id="pageStackedHeader" class="title-bar-stacked" style="--lens-accent:#E8631F; --lens-ink:#FFFFFF;">
-          <span class="title-bar-tag" id="pageModeTag">KOLEKSI 01 // TAMBAH FILM</span>
-          <h1 class="title-bar-main" id="pageHeading">TAMBAH KE BLOCKBUSTER</h1>
+          <span class="title-bar-tag" id="pageModeTag">COLLECTION 01 // ADD FILM</span>
+          <h1 class="title-bar-main" id="pageHeading">ADD TO BLOCKBUSTER</h1>
         </div>
-        <a id="backToCollectionBtn" href="/library.html" class="btn-brutal text-xs self-start sm:self-auto">← Ke Koleksi</a>
+        <a id="backToCollectionBtn" href="/library.html" class="btn-brutal text-xs self-start sm:self-auto">← Back to Collection</a>
       </div>
 
       <!-- Duplicate Warning (if selected movie already exists in this collection) -->
@@ -50,7 +50,7 @@
           <!-- STEP 1: MOVIE SELECTION (TMDB AUTO-FILL OR MANUAL) -->
           <section class="panel-offset">
             <div class="title-bar">
-              <span>01 // PILIH FILM (TMDB AUTO-FILL)</span>
+              <span>01 // SELECT FILM (TMDB AUTO-FILL)</span>
               <span id="tmdbStatusBadge">READY</span>
             </div>
             <div class="p-5 sm:p-6 space-y-4">
@@ -58,14 +58,14 @@
               <!-- TMDB Search Box -->
               <div id="tmdbSearchWrapper" class="relative">
                 <label for="tmdbSearchInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
-                  Cari Film di TMDB
+                  Search Film on TMDB
                 </label>
                 <div class="flex gap-2">
                   <input
                     id="tmdbSearchInput"
                     type="text"
                     class="input-brutal w-full"
-                    placeholder="Ketik judul film... misal: Deadpool, Hereditary, Spider-Verse"
+                    placeholder="Type a movie title... e.g. Deadpool, Hereditary, Spider-Verse"
                     autocomplete="off"
                   />
                   <button type="button" id="clearMovieBtn" class="btn-brutal text-[11px] px-3 hidden">Reset</button>
@@ -80,7 +80,7 @@
 
               <!-- Locked Movie Banner (for ?movieId= or ?edit=) -->
               <div id="lockedMovieNotice" class="hidden p-3 bg-dim border-[1.5px] border-ink font-mono text-xs flex items-center justify-between gap-3">
-                <span>🎬 Film terkunci untuk koleksi ini.</span>
+                <span>🎬 Film locked for this collection review.</span>
                 <span id="existingLensesBadge" class="badge-dark text-[10px]"></span>
               </div>
 
@@ -88,13 +88,13 @@
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 pt-1">
                 <div class="sm:col-span-8">
                   <label for="movieTitleInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
-                    Judul Film *
+                    Film Title *
                   </label>
-                  <input id="movieTitleInput" type="text" required class="input-brutal w-full" placeholder="Judul film" />
+                  <input id="movieTitleInput" type="text" required class="input-brutal w-full" placeholder="Film title" />
                 </div>
                 <div class="sm:col-span-4">
                   <label for="movieYearInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
-                    Tahun Rilis
+                    Release Year
                   </label>
                   <input id="movieYearInput" type="number" min="1888" max="2100" class="input-brutal w-full" placeholder="2024" />
                 </div>
@@ -103,13 +103,13 @@
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div class="sm:col-span-9">
                   <label for="moviePosterInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
-                    Poster URL (Otomatis dari TMDB)
+                    Poster URL (Auto-filled from TMDB)
                   </label>
                   <input id="moviePosterInput" type="url" class="input-brutal w-full" placeholder="https://image.tmdb.org/t/p/w500/..." />
                 </div>
                 <div class="sm:col-span-3">
                   <label for="movieRuntimeInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
-                    Durasi (Min)
+                    Runtime (Min)
                   </label>
                   <input id="movieRuntimeInput" type="number" min="1" max="999" class="input-brutal w-full" placeholder="120" />
                 </div>
@@ -120,8 +120,8 @@
           <!-- STEP 2: LOCKED COLLECTION METRIC SLIDERS -->
           <section class="panel-offset overflow-hidden">
             <div class="title-bar" id="metricsSectionBar">
-              <span id="metricsSectionLabel">02 // PENILAIAN METRIK</span>
-              <span>SKALA 0.0 – 10.0</span>
+              <span id="metricsSectionLabel">02 // METRIC SCORING</span>
+              <span>SCALE 0.0 – 10.0</span>
             </div>
             <div id="dynamicMetricsContainer" class="p-5 sm:p-6 space-y-5"></div>
           </section>
@@ -129,16 +129,16 @@
           <!-- STEP 3: PERSONAL BIAS ENGINE -->
           <section class="panel-offset overflow-hidden">
             <div class="title-bar">
-              <span>03 // PERSONAL BIAS (± OPSIONAL)</span>
-              <span id="biasFormulaHint">(METRIK + TOTAL BIAS) / N</span>
+              <span>03 // PERSONAL BIAS (± OPTIONAL)</span>
+              <span id="biasFormulaHint">(METRICS + TOTAL BIAS) / N</span>
             </div>
             <div class="p-5 sm:p-6 space-y-4">
               <p class="font-body text-xs text-ink-soft">
-                Tambahkan bonus atau penalti pribadi di luar metrik inti (misal: <code>+0.5</code> Nostalgia, <code>-1.0</code> Ending terburu-buru).
+                Add personal bonus or penalty adjustments outside the core metrics (e.g. <code>+0.5</code> Nostalgia, <code>-1.0</code> Rushed ending).
               </p>
               <div id="biasListContainer" class="space-y-2.5"></div>
               <button type="button" id="addBiasBtn" class="btn-brutal text-[11px] py-2 px-3.5">
-                + Tambah Personal Bias
+                + Add Personal Bias
               </button>
             </div>
           </section>
@@ -146,35 +146,35 @@
           <!-- STEP 4: WRITTEN REVIEW, TAGS & VISIBILITY -->
           <section class="panel-offset overflow-hidden">
             <div class="title-bar">
-              <span>04 // ULASAN, TAGS &amp; VISIBILITAS</span>
+              <span>04 // REVIEW NOTES, TAGS &amp; VISIBILITY</span>
               <span>DOSSIER NOTES</span>
             </div>
             <div class="p-5 sm:p-6 space-y-4">
               <div>
                 <label for="reviewTextInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
-                  Catatan / Review untuk Koleksi Ini
+                  Review / Notes for This Collection
                 </label>
                 <textarea
                   id="reviewTextInput"
                   rows="4"
                   class="input-brutal w-full font-body text-sm leading-relaxed"
-                  placeholder="Tulis kesanmu khusus dari sudut pandang koleksi ini..."
+                  placeholder="Write your thoughts specifically through this collection's lens..."
                 ></textarea>
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
                 <div class="sm:col-span-7">
                   <label for="tagsInput" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
-                    Tags (pisahkan dengan koma)
+                    Tags (comma-separated)
                   </label>
                   <input id="tagsInput" type="text" class="input-brutal w-full" placeholder="imax, rewatch, plot-twist" />
                 </div>
                 <div class="sm:col-span-5">
                   <label for="statusSelect" class="block font-mono text-[11px] font-bold uppercase tracking-wider mb-1.5">
-                    Status Tonton
+                    Watch Status
                   </label>
                   <select id="statusSelect" class="input-brutal w-full">
-                    <option value="completed">Completed (Masuk Skor &amp; Tier)</option>
+                    <option value="completed">Completed (Scored &amp; Ranked)</option>
                     <option value="watchlist">Watchlist</option>
                     <option value="dropped">Dropped</option>
                   </select>
@@ -183,7 +183,7 @@
 
               <label class="flex items-center gap-3 pt-1 cursor-pointer select-none">
                 <input id="isPublicCheckbox" type="checkbox" checked class="w-4 h-4 accent-obsidian border-2 border-ink" />
-                <span class="font-mono text-xs font-bold">Publikasikan ke Community Feed &amp; Profil Publik</span>
+                <span class="font-mono text-xs font-bold">Publish to Community Feed &amp; Public Profile</span>
               </label>
             </div>
           </section>
@@ -206,8 +206,8 @@
               </div>
               <div class="min-w-0 flex-1 flex flex-col justify-between">
                 <div>
-                  <h2 id="previewMovieTitle" class="font-display text-2xl uppercase leading-tight truncate">JUDUL FILM</h2>
-                  <div id="previewMovieMeta" class="font-mono text-[10px] text-white/60 mt-1">TAHUN · DURASI</div>
+                  <h2 id="previewMovieTitle" class="font-display text-2xl uppercase leading-tight truncate">FILM TITLE</h2>
+                  <div id="previewMovieMeta" class="font-mono text-[10px] text-white/60 mt-1">YEAR · RUNTIME</div>
                 </div>
                 <div id="previewTmdbGenres" class="flex flex-wrap gap-1 mt-2"></div>
               </div>
@@ -243,7 +243,7 @@
                 class="btn-brutal w-full py-3.5 text-sm"
                 style="--lens-accent:#E8631F; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
               >
-                SIMPAN KE KOLEKSI →
+                SAVE TO COLLECTION →
               </button>
               <button
                 type="button"
@@ -251,7 +251,7 @@
                 class="hidden btn-brutal w-full py-2.5 text-xs"
                 style="--lens-accent:#D91E2B; --lens-ink:#FFFFFF; background:var(--lens-accent); color:var(--lens-ink);"
               >
-                HAPUS REVIEW INI
+                DELETE THIS REVIEW
               </button>
             </div>
           </div>
