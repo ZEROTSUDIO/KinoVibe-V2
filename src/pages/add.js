@@ -139,7 +139,7 @@ function applyCategoryTheme(cat) {
   metricsSectionBar.style.background = cat.accent;
   metricsSectionBar.style.color = cat.accentInk;
   metricsSectionBar.style.borderBottom = '1.5px solid #0A090D';
-  metricsSectionLabel.textContent = `02 // ${cat.shortName.toUpperCase()} METRICS`;
+  metricsSectionLabel.textContent = `03 // ${cat.shortName.toUpperCase()} METRICS`;
   biasFormulaHint.textContent = `(METRICS + BIAS) / ${cat.metrics.length}`;
 
   liveDossierCard.style.boxShadow = `8px 8px 0 ${cat.accent}`;
@@ -161,25 +161,20 @@ function renderDynamicMetrics() {
   dynamicMetricsContainer.innerHTML = cat.metrics.map((m) => {
     const val = Number(metricValues[m.key] ?? 7.0);
     return `
-      <div class="p-4 border-[1.5px] border-ink bg-dim/50 space-y-2.5" style="--lens-accent:${cat.accent};">
-        <div class="flex items-center justify-between gap-3">
-          <div>
-            <label for="metric-${m.key}" class="font-display text-xl uppercase tracking-wide leading-none block">
-              ${escapeHtml(m.label)}
-            </label>
-            <p class="font-mono text-[10px] text-ink-soft mt-1">${escapeHtml(m.description || '')}</p>
-          </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <input
-              type="number"
-              min="0"
-              max="10"
-              step="0.1"
-              data-metric-num="${m.key}"
-              value="${val.toFixed(1)}"
-              class="input-brutal w-16 text-center font-bold py-1.5 px-1 text-sm"
-            />
-          </div>
+      <div class="p-3 border-[1.5px] border-ink bg-dim/50 space-y-2" style="--lens-accent:${cat.accent};">
+        <div class="flex items-center justify-between gap-2">
+          <label for="metric-${m.key}" class="font-display text-lg uppercase tracking-wide leading-none">
+            ${escapeHtml(m.label)}
+          </label>
+          <input
+            type="number"
+            min="0"
+            max="10"
+            step="0.1"
+            data-metric-num="${m.key}"
+            value="${val.toFixed(1)}"
+            class="input-brutal w-14 text-center font-bold py-1 px-1 text-xs"
+          />
         </div>
         <input
           id="metric-${m.key}"
@@ -191,11 +186,9 @@ function renderDynamicMetrics() {
           value="${val}"
           class="range-brutal"
         />
-        <div class="flex justify-between font-mono text-[9px] text-ink-soft uppercase">
-          <span>0.0 · Skip</span>
-          <span>5.0 · Mid</span>
-          <span>10.0 · Peak</span>
-        </div>
+        <p class="font-mono text-[9px] text-ink-soft leading-snug truncate" title="${escapeHtml(m.description || '')}">
+          ${escapeHtml(m.description || '')}
+        </p>
       </div>
     `;
   }).join('');

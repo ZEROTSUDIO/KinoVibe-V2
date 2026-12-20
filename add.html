@@ -117,37 +117,11 @@
             </div>
           </section>
 
-          <!-- STEP 2: LOCKED COLLECTION METRIC SLIDERS -->
-          <section class="panel-offset overflow-hidden">
-            <div class="title-bar" id="metricsSectionBar">
-              <span id="metricsSectionLabel">02 // METRIC SCORING</span>
-              <span>SCALE 0.0 – 10.0</span>
-            </div>
-            <div id="dynamicMetricsContainer" class="p-5 sm:p-6 space-y-5"></div>
-          </section>
-
-          <!-- STEP 3: PERSONAL BIAS ENGINE -->
+          <!-- STEP 2: WRITTEN REVIEW, TAGS & VISIBILITY (PRIMARY FOCUS FIRST) -->
           <section class="panel-offset overflow-hidden">
             <div class="title-bar">
-              <span>03 // PERSONAL BIAS (± OPTIONAL)</span>
-              <span id="biasFormulaHint">(METRICS + TOTAL BIAS) / N</span>
-            </div>
-            <div class="p-5 sm:p-6 space-y-4">
-              <p class="font-body text-xs text-ink-soft">
-                Add personal bonus or penalty adjustments outside the core metrics (e.g. <code>+0.5</code> Nostalgia, <code>-1.0</code> Rushed ending).
-              </p>
-              <div id="biasListContainer" class="space-y-2.5"></div>
-              <button type="button" id="addBiasBtn" class="btn-brutal text-[11px] py-2 px-3.5">
-                + Add Personal Bias
-              </button>
-            </div>
-          </section>
-
-          <!-- STEP 4: WRITTEN REVIEW, TAGS & VISIBILITY -->
-          <section class="panel-offset overflow-hidden">
-            <div class="title-bar">
-              <span>04 // REVIEW NOTES, TAGS &amp; VISIBILITY</span>
-              <span>DOSSIER NOTES</span>
+              <span>02 // REVIEW NOTES, TAGS &amp; VISIBILITY</span>
+              <span>PRIMARY REVIEW</span>
             </div>
             <div class="p-5 sm:p-6 space-y-4">
               <div>
@@ -156,9 +130,9 @@
                 </label>
                 <textarea
                   id="reviewTextInput"
-                  rows="4"
+                  rows="5"
                   class="input-brutal w-full font-body text-sm leading-relaxed"
-                  placeholder="Write your thoughts specifically through this collection's lens..."
+                  placeholder="Write your thoughts first specifically through this collection's lens..."
                 ></textarea>
               </div>
 
@@ -185,6 +159,32 @@
                 <input id="isPublicCheckbox" type="checkbox" checked class="w-4 h-4 accent-obsidian border-2 border-ink" />
                 <span class="font-mono text-xs font-bold">Publish to Community Feed &amp; Public Profile</span>
               </label>
+            </div>
+          </section>
+
+          <!-- STEP 3: COMPACT LOCKED COLLECTION METRIC SLIDERS (2×2 GRID) -->
+          <section class="panel-offset overflow-hidden">
+            <div class="title-bar" id="metricsSectionBar">
+              <span id="metricsSectionLabel">03 // METRIC SCORING</span>
+              <span>SCALE 0.0 – 10.0</span>
+            </div>
+            <div id="dynamicMetricsContainer" class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </section>
+
+          <!-- STEP 4: PERSONAL BIAS ENGINE -->
+          <section class="panel-offset overflow-hidden">
+            <div class="title-bar">
+              <span>04 // PERSONAL BIAS (± OPTIONAL)</span>
+              <span id="biasFormulaHint">(METRICS + TOTAL BIAS) / N</span>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4">
+              <p class="font-body text-xs text-ink-soft">
+                Add personal bonus or penalty adjustments outside the core metrics (e.g. <code>+0.5</code> Nostalgia, <code>-1.0</code> Rushed ending).
+              </p>
+              <div id="biasListContainer" class="space-y-2.5"></div>
+              <button type="button" id="addBiasBtn" class="btn-brutal text-[11px] py-2 px-3.5">
+                + Add Personal Bias
+              </button>
             </div>
           </section>
 

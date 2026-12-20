@@ -295,12 +295,12 @@
   }
 }
 
-/* ══════════ NEOBRUTALIST RANGE SLIDER (DYNAMIC METRICS) ══════════ */
+/* ══════════ NEOBRUTALIST RANGE SLIDER (COMPACT DYNAMIC METRICS) ══════════ */
 .range-brutal {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 12px;
+  height: 9px;
   background: var(--paper-dim);
   border: 1.5px solid var(--ink);
   outline: none;
@@ -309,8 +309,8 @@
 .range-brutal::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   background: var(--lens-accent, #7C3AED);
   border: 2px solid var(--ink);
   box-shadow: 2px 2px 0 var(--ink);
@@ -321,8 +321,8 @@
   transform: scale(1.12);
 }
 .range-brutal::-moz-range-thumb {
-  width: 22px;
-  height: 22px;
+  width: 18px;
+  height: 18px;
   background: var(--lens-accent, #7C3AED);
   border: 2px solid var(--ink);
   border-radius: 0;
